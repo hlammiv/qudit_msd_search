@@ -1,0 +1,12 @@
+start Sat Nov 28 06:44:03 PM CST 2026
+13 Z 0.003 seq csum 359 157 286 50000 hyper 0.0060 s 9899.9
+13 Z 0.0015 indep base 18 6 12 300000 hyper 0.0000 s 18335.2
+13 X 0.0015 indep base 17 6 11 300000 hyper 0.0000 s 18360.2
+13 Z 0.002 seq csum 35 12 30 100000 hyper 0.0060 s 12182.3
+ERROR 13 X 0.002 MemoryError((4536, 264940), dtype('int16'))
+13 Z 0.003 indep base 309 136 174 50000 hyper 0.0000 s 5468.0
+ERROR 13 X 0.003 MemoryError((4536, 264940), dtype('int16'))
+13 Z 0.002 indep base 34 16 18 100000 hyper 0.0000 s 7796.4
+13 X 0.002 indep base 37 16 21 100000 hyper 0.0000 s 7506.1
+13 X 0.003 indep base 266 130 136 50000 hyper 0.0000 s 5265.7
+done Sun Nov 29 03:27:53 AM CST 2026

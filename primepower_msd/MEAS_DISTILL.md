@@ -1452,7 +1452,7 @@ Consequence for 10⁻¹² in one round (needs ε ≲ 3.5×10⁻⁵ with c = 23):
 - Settling it needs ~10⁷ shots and integration with the escape_keep_rules pipeline (priors + residual frames).
 
 **Tick-idle logical CSUM at D = 9, 11** (f = 1, `logical_csum.py sweep 4 ... tick1`, lenore, done 2026-11-28; merged into
-`runs/surface/csum_d4_tick1.jsonl`, 56 records, D = 5–11, p = 5×10⁻⁴–3×10⁻³).  This replaces the footprint's tick proxy
+`runs/surface/csum_d4_tick1.jsonl`, 56 records, D = 5–11 (+10 at D = 13 below), p = 5×10⁻⁴–3×10⁻³).  This replaces the footprint's tick proxy
 (untick CSUM fits rescaled by the single-patch tick factors).
 - CSUM (Pauli-frame decoder) over two-patch memory, both bases pooled: 1.06–1.24× at 11 of 13 points.  The outliers are
   D = 7 at 5×10⁻⁴ (1.36×, 19 vs 14 events) and D = 11 at 1.5×10⁻³ (2.3×, 46 vs 20; the memory point is low).  So the gate
@@ -1465,6 +1465,13 @@ Consequence for 10⁻¹² in one round (needs ε ≲ 3.5×10⁻⁵ with c = 23):
   **10⁻¹⁰ at 10⁻³ is now D = 23, 8 520 qudits** (was D = 25, 10 056) at cut 7 (611 attempts/output, central and UL) and at
   cut 10 (909).  10⁻¹² is unchanged at D = 29, 13 512 q: cut 10 one round at the central value (909), two at the UL.
   5×10⁻⁴ unchanged (4 680 / 7 112 q at 10⁻¹⁰ / 10⁻¹²).
+- **D = 13 check of the extrapolation** (lenore, 2026-11-28/29, `scratchpad/lenore_csum13*.sh`; 3×10⁵ / 10⁵ / 5×10⁴ shots
+  at 1.5 / 2 / 3×10⁻³).  Measured over the D = 5–11 fit's prediction: CSUM 0.86 / 0.83 / 1.00 (29 / 35 / 359 events), memory
+  1.16 / 0.94 / 0.89 (35 / 71 / 575).  The fit predicts D = 13 within 17% at every point, so it extrapolates.  The seq X
+  points at 2×10⁻³ and 3×10⁻³ failed with MemoryError under the 8 GB ulimit (seq Z covers them).  Refit D = 5–13: CSUM A = 0.715,
+  memory 0.640, p_th 5.80×10⁻³ (X basis 0.738 / 0.656 / 5.84×10⁻³); `csum-tick` now uses these.  Footprints unchanged:
+  **10⁻¹⁰ at 10⁻³ = D = 23, 8 520 q** (error 4.0–5.4×10⁻¹¹, so the CSUM fit could be ~2× worse and D = 23 would hold);
+  10⁻¹² = D = 29, 13 512 q.
 
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.

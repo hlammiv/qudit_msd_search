@@ -34,11 +34,11 @@ for D_ in (FP.CSUM_Z4, FP.BASE2_Z4):
 for D_ in (HC.BASE2_X, HC.CSUM_X):
     D_.update(A=D_["A"] * ra_x, p_th=D_["p_th"] * rp_x)
 CSUM_TICK = "csum-tick" in sys.argv[1:]
-if CSUM_TICK:        # measured f=1 tick CSUM (seq) / two-patch memory (base), D = 5..11, joint fit with shared p_th (2026-11-28)
+if CSUM_TICK:        # measured f=1 tick CSUM (seq) / two-patch memory (base), D = 5..13, joint fit with shared p_th (2026-11-29: + D=13)
     sys.argv.remove("csum-tick")
     assert f == 1.0, "csum-tick is the f = 1 measurement"
-    FP.CSUM_Z4.update(A=0.700, p_th=5.77e-3); FP.BASE2_Z4.update(A=0.629, p_th=5.77e-3)
-    HC.CSUM_X.update(A=0.7185, p_th=5.80e-3); HC.BASE2_X.update(A=0.6418, p_th=5.80e-3)
+    FP.CSUM_Z4.update(A=0.715, p_th=5.80e-3); FP.BASE2_Z4.update(A=0.640, p_th=5.80e-3)
+    HC.CSUM_X.update(A=0.738, p_th=5.84e-3); HC.BASE2_X.update(A=0.656, p_th=5.84e-3)
 print(f"tick f={f}: HOST {FP.HOST_Z4}, CSUM {FP.CSUM_Z4}, BASE2_X {HC.BASE2_X}, CSUM_X {HC.CSUM_X}")
 import textwrap
 src = open(FP.__file__).read().split('if __name__ == "__main__":\n', 1)[1]
