@@ -67,11 +67,10 @@ class CorrSeq:
         return o_src % d, (o_snk + shift) % d
 
 
-def run(D, basis, p, shots, seed, csum=True, tick=1.0, d=4, chunk=5000, ex=None):
+def run(D, basis, p, shots, seed, csum=True, tick=1.0, d=4, chunk=5000, ex=None, decs=None):
     t = time.time()
     ex = ex if ex is not None else CsumExperiment(D, d, basis, csum=csum, decoder="seq", tick_idle=tick)
-    base = ex.make_decoder(p)
-    cs = CorrSeq(ex, p)
+    base, cs = decs if decs is not None else (ex.make_decoder(p), CorrSeq(ex, p))   # decs: reuse (base, CorrSeq) across seeds
     flip = (lambda c: c) if ex.sector == "X" else (lambda c: c[::-1])     # (control, target) order, as make_decoder
     t_setup = time.time() - t
     rng = np.random.default_rng([seed, D, ord(basis), int(csum)])

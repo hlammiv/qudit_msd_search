@@ -4,7 +4,9 @@ runs/surface/zd_d4_tick{f}.jsonl replace HOST_Z4, and the CSUM / two-patch fits 
 (f = 0: no host patch; cult=a,p_L replaces the 1e-3 cultivation input, e.g. the end-to-end cultivation -> escape numbers;
  e2e=p,attempts_per_kept,p_in replaces cultivation and escape at p by the end-to-end numbers;
  c713=c sets the W=3 coefficient of the [[7,1,3]] stages;
- csum-tick replaces the rescaled CSUM / two-patch fits by the measured tick-idle ones, scratchpad/csum_tick_fit.py D >= 5)"""
+ csum-tick replaces the rescaled CSUM / two-patch fits by the measured tick-idle ones, scratchpad/csum_tick_fit.py D >= 5;
+ corr-host (f = 1) replaces host, CSUM and two-patch memory by the correlated X<->Z decoder fits, D >= 7:
+ scratchpad/corr_host.py (lenore_corr_host_20261130) and scratchpad/corr_csum_fit.py 7 (lenore_corr_csum_20261130))"""
 import sys
 
 from primepower_msd import footprint as FP, host_census as HC
@@ -39,6 +41,12 @@ if CSUM_TICK:        # measured f=1 tick CSUM (seq) / two-patch memory (base), D
     assert f == 1.0, "csum-tick is the f = 1 measurement"
     FP.CSUM_Z4.update(A=0.715, p_th=5.80e-3); FP.BASE2_Z4.update(A=0.640, p_th=5.80e-3)
     HC.CSUM_X.update(A=0.738, p_th=5.84e-3); HC.BASE2_X.update(A=0.656, p_th=5.84e-3)
+if "corr-host" in sys.argv[1:]:   # 2026-11-30: correlated decoder, same weighted fit as csum_tick_fit; frame-decoder control on the same
+    sys.argv.remove("corr-host")  # CSUM shots gives seq 0.741 / base 0.641 / p_th 5.81e-3, reproducing csum-tick
+    assert f == 1.0, "corr-host is the f = 1 measurement"
+    FP.HOST_Z4.update(A=0.259, p_th=9.04e-3)
+    FP.CSUM_Z4.update(A=1.527, p_th=9.70e-3); FP.BASE2_Z4.update(A=1.167, p_th=9.70e-3)
+    HC.CSUM_X.update(A=1.120, p_th=9.10e-3); HC.BASE2_X.update(A=0.907, p_th=9.10e-3)
 print(f"tick f={f}: HOST {FP.HOST_Z4}, CSUM {FP.CSUM_Z4}, BASE2_X {HC.BASE2_X}, CSUM_X {HC.CSUM_X}")
 import textwrap
 src = open(FP.__file__).read().split('if __name__ == "__main__":\n', 1)[1]

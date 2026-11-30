@@ -1550,8 +1550,33 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - Poisson fit, A (p/p_th)^((D+1)/2), D ≥ 7, both bases: base A = 0.14, p_th = 5.9×10⁻³ (the record decoder);
     **corr A = 0.26, p_th = 9.05×10⁻³**.  D ≥ 5: 0.19 / 8.5×10⁻³.
   - At D = 21, 10⁻³: 4.4×10⁻¹⁰ (base) → 7.7×10⁻¹² (corr), 57× lower.
-  - The footprint is set by the CSUM/two-patch rate, so it waits on the correlated CSUM sweep (`scratchpad/corr_csum.py`, running).
-    The partial D = 9 numbers there show the same 6–12× gain over the seq decoder.
+- **Correlated decoding of the logical CSUM and two-patch memory** (`scratchpad/corr_csum.py`: the Pauli-frame seq decoder with
+  both its source and sink decodes replaced by CorrGap, one other-sector decode over both patches; lenore, D = 5–11,
+  1.5/2/3×10⁻³, both bases, 6×10⁴ / 2×10⁴ shots, same shots for seq and corr; `runs/surface/lenore_corr_csum_20261130/`).
+  Seq → corr fails, CSUM, Z basis:
+
+  | D | 1.5e-3 | 2e-3 | 3e-3 |
+  |---|---|---|---|
+  | 5 | 673 → 263 | 1601 → 675 | 1597 → 820 |
+  | 7 | 216 → 44 | 631 → 161 | 943 → 318 |
+  | 9 | 61 → 5 | 243 → 29 | 550 → 85 |
+  | 11 | 13 → 0 | 81 → 5 | 280 → 30 |
+
+  X basis and the two-patch memory behave the same way (e.g. memory D = 11, 2×10⁻³: Z 66 → 5, X 55 → 2).
+  - Fit (`scratchpad/corr_csum_fit.py`, the csum_tick_fit method, D ≥ 7, both bases): **corr CSUM A = 1.53, memory 1.17,
+    p_th = 9.70×10⁻³** (X: 1.12 / 0.91, 9.10×10⁻³; D ≥ 5: 1.08 / 0.89, 9.06×10⁻³).
+  - The seq control on the same shots gives 0.741 / 0.641 / 5.81×10⁻³, which reproduces the csum-tick record fit.
+  - The fit rms is 0.23 (vs 0.09 for seq) because the gain still grows with D.  The pure (D+1)/2 form is therefore conservative for
+    extrapolation.
+- **Footprints with the correlated host** (`footprint_tick_proxy.py 1 e2e=... c713=... corr-host escape-gap census-sparse`; the host
+  single patch, CSUM and memory all use the correlated fits; the escape inputs are those of the correlated escape above):
+  - **10⁻¹⁰ at 10⁻³: D = 19, 5 832 qudits** (was D = 23, 8 520), one round.  It costs 554 attempts/output from correlated cut 7 (err 4.0×10⁻¹¹).
+  - **10⁻¹² at 10⁻³: D = 23, 8 520 qudits** (was D = 29, 13 512), one round, from correlated cut 9 (UL 2.28×10⁻⁵, c = 5.1).
+    It costs 692 attempts/output (err 4.9×10⁻¹³).  Cuts 7/8 need two rounds at D = 23.
+  - 5×10⁻⁴ (old escape inputs): 10⁻¹⁰ D = 15, 3 656 q; 10⁻¹² D = 17, 4 680 q.
+  - The 10⁻¹² target is now under 10k qudits at 10⁻³.
+  - **Sensitivity:** the D ≥ 5 fit gives the same D.  ×2 on every host A gives the same D (10⁻¹² err 9.1×10⁻¹³).  ×4 gives D = 21 / 25
+    (7 112 / 10 056 q).
 
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
