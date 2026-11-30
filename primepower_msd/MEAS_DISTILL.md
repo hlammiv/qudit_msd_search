@@ -1473,6 +1473,36 @@ Consequence for 10⁻¹² in one round (needs ε ≲ 3.5×10⁻⁵ with c = 23):
   **10⁻¹⁰ at 10⁻³ = D = 23, 8 520 q** (error 4.0–5.4×10⁻¹¹, so the CSUM fit could be ~2× worse and D = 23 would hold);
   10⁻¹² = D = 29, 13 512 q.
 
+**Seed 400000: base + correlated decoder on the same shots** (d = 4 + priors, closed window, 4×10⁶ cultivation shots
++ 1.5×10⁷ clean frames, EKR_CORR = 1, lenore 12 workers, 36.7 h, done 2026-11-29; `scratchpad/lenore_escape.sh`, data
+`runs/surface/lenore_ekr_corr_s400000_20261129/`; pooling `scratchpad/pool_corr.py`, which reproduces the seed-200000+300000
+table above exactly).  Cultivation is identical to the base-only start (135 460 nontrivial frames).  Error per input
+(residual + clean events), 90% UL, attempts per kept:
+
+| cut | base, seed 400000 | base pooled 200000–400000 (2.6×10⁷ clean) | correlated, seed 400000 |
+|---|---|---|---|
+| 7 | 1.08×10⁻⁴ (1+142), 1.5×10⁻⁴, 40.6 | 1.05×10⁻⁴ (5+240), 1.35×10⁻⁴, 40.7 | 4.6×10⁻⁵ (1+58), 7.9×10⁻⁵, 37.0 |
+| 8 | 7.9×10⁻⁵ (1+90), 1.2×10⁻⁴, 44.4 | 6.1×10⁻⁵ (2+145), 9.0×10⁻⁵, 44.4 | 3.3×10⁻⁵ (1+33), 6.8×10⁻⁵, 40.5 |
+| 9 | 4.1×10⁻⁵ (0+47), 7.9×10⁻⁵, 51.2 | 3.4×10⁻⁵ (1+76), 6.1×10⁻⁵, 51.2 | 9.4×10⁻⁶ (0+12), 4.1×10⁻⁵, 46.3 |
+| 10 | 2.6×10⁻⁵ (0+25), 6.8×10⁻⁵, 60.5 | 1.8×10⁻⁵ (0+34), 3.7×10⁻⁵, 60.5 | 5.5×10⁻⁶ (0+6), 4.1×10⁻⁵, 53.7 |
+| 11 | 1.4×10⁻⁵ (0+12), 6.1×10⁻⁵, 69.0 | 1.3×10⁻⁵ (0+18), 3.0×10⁻⁵, 69.1 | 4.2×10⁻⁶ (0+4), 4.4×10⁻⁵, 61.4 |
+| 12 | 7.0×10⁻⁶ (0+5), 6.1×10⁻⁵, 83.2 | 1.0×10⁻⁵ (0+7), 2.6×10⁻⁵, 83.3 | 2.4×10⁻⁶ (0+2), 4.8×10⁻⁵, 71.7 |
+
+- **Correlated vs base on the same shots:** 2.3–4.3× lower error at cuts 7–11 while keeping 7–11% more (clean events 58 vs
+  142 at cut 7, 12 vs 47 at cut 9).  At matched attempts (~46 per kept) the correlated error is ~6× lower (9.4×10⁻⁶ vs base
+  ~6×10⁻⁵ interpolated between cuts 8 and 9).  This confirms the 10⁶-shot bare-escape result (1.7–3×) with priors and residual frames.
+- Seed 400000's base clean rate is above seeds 200000+300000 at cut 10 (25 events in 1.5×10⁷ vs 9 in 1.1×10⁷; ~2.5σ); pooled.
+- The correlated ULs from cut 9 are set by the residual sample (0 events in one seed's 135 k frames, 2.3/n), not by the
+  clean frames.
+- **Footprints** (`footprint_tick_proxy.py 1 e2e=1e-3,A,q c713=c csum-tick escape-gap census-sparse`):
+  - **10⁻¹² at 10⁻³ in one [[7,1,3]] round at the 90% UL, base decoder, pooled: cut 11 (2.99×10⁻⁵, c = 23) D = 29, 13 512 q,
+    1 037 attempts/output; cut 12 (2.55×10⁻⁵) one round even with c = 35 (all-order-2 worst case), 1 250.**  This restores the
+    withdrawn "settled" 10⁻¹² entry, now with the worst-case c.
+  - Correlated, seed 400000: cut 9 is one round at the central value with c = 35 (695 attempts/output), but not at its UL
+    (4.1×10⁻⁵, residual-limited).  Running the correlated decoder over seeds 200000/300000's residual frames would bring its
+    UL to ~2×10⁻⁵ at cut 9 (~700 attempts/output).
+  - 10⁻¹⁰: unchanged at D = 23, 8 520 q; correlated cut 8 gives 608 attempts/output (vs 611 base cut 7).
+
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
 2. Done: w = 50 outer on 9500 inputs for [[112,50]] (γ 1.372, ≈ 9.6k qudits).  Open: smaller w = 26 outer (< 2080).
