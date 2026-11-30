@@ -1522,6 +1522,14 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   frames above), so correlated decoding cuts the 10⁻¹² cost 1.8×.
 - 10⁻¹⁰: unchanged at D = 23, 8 520 q, 605 attempts/output (correlated cut 8, UL, c = 23) vs 611 (base cut 7).
 - The correlated clean rate rests on one seed (12 events at cut 9).  The UL at cuts ≥ 9 is now about half residual, half clean.
+- **Failure-value mix of the correlated decoder** (seed 400000 dump, kept failures, clean weighted by w; e = b′ − a′,
+  c from `e2e_713_weighted.py`): cut 7 e = 1/2/3 in 12/35/12 events (π(2) = 0.67, c = 10.8), cut 8 10/16/8 (0.62, c = 8.8),
+  cut 9 2/6/4 (0.50, c = 5.1), cuts 10–12 7 events, π(2) = 0.5.  The base decoder on the same shots has π(2) = 0.64–0.76 at
+  cuts 9–11 (c = 9–15).  So the correlated decoder does not concentrate its survivors on order-2 values.
+  - With the measured c: **10⁻¹² one round at the UL from correlated cut 8 (4.2×10⁻⁵, c = 8.8): 605 attempts/output**
+    (cut 9: 692).  With c = 35 cut 8 would need two rounds.
+  - 10⁻¹⁰ one round at the UL from correlated cut 7 (6.4×10⁻⁵, c = 10.8): 554 attempts/output (base cut 7: 611).
+
 
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.

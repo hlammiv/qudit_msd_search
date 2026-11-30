@@ -19,6 +19,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import os
 import sys
 import time
 from collections import defaultdict
@@ -291,7 +292,7 @@ def main():
         css = (True, False) if decoder == "indep" else (False,) if decoder == "base" else (True,)
         if decoder == "base":                          # the no-gate two-patch memory only (decoded independently)
             decoder = "indep"
-        tasks = [(D, basis, p, lo if p <= 2e-3 else hi, cs) for D in Ds for basis in "ZX" for p in ps for cs in css]
+        tasks = [(D, basis, p, lo if p <= 2e-3 else hi, cs) for D in Ds for basis in os.environ.get("CSUM_BASES", "ZX") for p in ps for cs in css]
         tasks.sort(key=lambda t: -t[0])
         out = f"runs/surface/csum_d{d}{f'_tick{tick:g}' if tick else ''}.jsonl"
         gen = Parallel(n_jobs=jobs, verbose=0, return_as="generator_unordered")(
