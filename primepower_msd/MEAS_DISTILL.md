@@ -1503,6 +1503,26 @@ table above exactly).  Cultivation is identical to the base-only start (135 460 
     UL to ~2×10⁻⁵ at cut 9 (~700 attempts/output).
   - 10⁻¹⁰: unchanged at D = 23, 8 520 q; correlated cut 8 gives 608 attempts/output (vs 611 base cut 7).
 
+**Correlated decoder over three seeds' residual frames** (seeds 200000, 300000 rerun with EKR_CORR = 1, 4×10⁶ cultivation
+shots each + a token 5×10⁴ clean frames for the denominator, EKR_SLICE = 10⁴; lenore, low priority, 2026-11-29,
+`scratchpad/lenore_corr_res.sh`, data `runs/surface/lenore_corr_res_20261129/`).  Cultivation reproduces the earlier runs
+exactly (accepted / nontrivial identical).  The escape noise differs (seeded per slice; the slice size changed), so the
+residual failures are a fresh draw on the same frames: base cut 7 kept 2 433 / 2 422 vs 2 425 / 2 389.
+Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their weighted kept, plus seed 400000's clean rate.
+
+| cut | correlated: err (res + clean), 90% UL, att/kept | base, same pooling |
+|---|---|---|
+| 7 | 4.6×10⁻⁵ (3+58), 6.4×10⁻⁵, 36.9 | 1.11×10⁻⁴ (4+142), 1.36×10⁻⁴, 40.6 |
+| 8 | 2.6×10⁻⁵ (1+33), 4.2×10⁻⁵, 40.3 | 7.9×10⁻⁵ (3+90), 1.02×10⁻⁴, 44.3 |
+| 9 | 9.4×10⁻⁶ (0+12), 2.3×10⁻⁵, 46.1 | 4.9×10⁻⁵ (2+47), 7.2×10⁻⁵, 51.3 |
+| 10 | 5.5×10⁻⁶ (0+6), 2.0×10⁻⁵, 53.6 | 2.6×10⁻⁵ (0+25), 4.5×10⁻⁵, 60.2 |
+
+- **10⁻¹² at 10⁻³, one [[7,1,3]] round at the 90% UL with the correlated decoder: cut 9, D = 29, 13 512 q, 692
+  attempts/output, even with c = 35** (cut 10: 804).  The base decoder's best is cut 12 at 1 250 (pooled 2.6×10⁷ clean
+  frames above), so correlated decoding cuts the 10⁻¹² cost 1.8×.
+- 10⁻¹⁰: unchanged at D = 23, 8 520 q, 605 attempts/output (correlated cut 8, UL, c = 23) vs 611 (base cut 7).
+- The correlated clean rate rests on one seed (12 events at cut 9).  The UL at cuts ≥ 9 is now about half residual, half clean.
+
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
 2. Done: w = 50 outer on 9500 inputs for [[112,50]] (γ 1.372, ≈ 9.6k qudits).  Open: smaller w = 26 outer (< 2080).
