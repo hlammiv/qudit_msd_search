@@ -1531,6 +1531,28 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - 10⁻¹⁰ one round at the UL from correlated cut 7 (6.4×10⁻⁵, c = 10.8): 554 attempts/output (base cut 7: 611).
 
 
+- **D = 13 CSUM X-basis rerun** (lenore, 12 GB): seq 324/5×10⁴ at 3×10⁻³, 39/10⁵ at 2×10⁻³, matching Z (359, 35).
+  Refit with both bases at D = 5–13: Z A = 0.81 / p_th 5.92×10⁻³, X 0.97 / 6.15×10⁻³ (shared with memory).  This moves p_L at D = 23,
+  10⁻³ by under 15%, so 10⁻¹⁰ stays D = 23.
+- **Correlated (X↔Z) decoding of the host memory** (`scratchpad/corr_host.py`, the escape's CorrGap on the single patch, f = 1 tick,
+  D rounds; lenore, 10⁵ shots at 1.5/2×10⁻³, 4×10⁴ at 3/4×10⁻³, same shots for all decoders; data in
+  `runs/surface/lenore_corr_host_20261130/`).  Base / base-gap / corr fails, Z basis:
+
+  | D | 1.5e-3 | 2e-3 | 3e-3 | 4e-3 |
+  |---|---|---|---|---|
+  | 5 | 264/260/88 | 551/548/204 | 669/666/301 | 1431/1432/788 |
+  | 7 | 54/55/13 | 222/223/45 | 374/378/105 | 1093/1104/414 |
+  | 9 | 24/23/4 | 55/55/8 | 201/202/31 | 786/776/174 |
+  | 11 | 5/6/0 | 25/27/1 | 94/90/12 | 486/477/78 |
+
+  X basis is the same within noise.  The gap alone does nothing (base-gap = base), so the whole gain is from the reweighting.
+  The gain grows with D: 2–3× at D = 5, 6–8× at D = 11.
+  - Poisson fit, A (p/p_th)^((D+1)/2), D ≥ 7, both bases: base A = 0.14, p_th = 5.9×10⁻³ (the record decoder);
+    **corr A = 0.26, p_th = 9.05×10⁻³**.  D ≥ 5: 0.19 / 8.5×10⁻³.
+  - At D = 21, 10⁻³: 4.4×10⁻¹⁰ (base) → 7.7×10⁻¹² (corr), 57× lower.
+  - The footprint is set by the CSUM/two-patch rate, so it waits on the correlated CSUM sweep (`scratchpad/corr_csum.py`, running).
+    The partial D = 9 numbers there show the same 6–12× gain over the seq decoder.
+
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
 2. Done: w = 50 outer on 9500 inputs for [[112,50]] (γ 1.372, ≈ 9.6k qudits).  Open: smaller w = 26 outer (< 2080).
