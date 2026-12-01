@@ -44,9 +44,9 @@ class CorrSeq:
         self.c_snk.other = self.c_src.other                     # one other-sector decode per shot
         self.nj = (len(J_src), len(J_snk))
 
-    def decode(self, sigma, sig_other):
+    def decode(self, sigma, sig_other, used=None):        # used: a precomputed other-sector edge set (corr_window)
         d, sq = self.d, self.seq
-        used = self.c_src.other_used(sig_other)
+        used = self.c_src.other_used(sig_other) if used is None else used
         s_src = sigma[sq.pos_src]; s_snk = sigma[sq.pos_snk].copy()
         self.c_src.base.trace = []
         try:

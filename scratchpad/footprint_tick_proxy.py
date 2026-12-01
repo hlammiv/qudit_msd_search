@@ -6,7 +6,11 @@ runs/surface/zd_d4_tick{f}.jsonl replace HOST_Z4, and the CSUM / two-patch fits 
  c713=c sets the W=3 coefficient of the [[7,1,3]] stages;
  csum-tick replaces the rescaled CSUM / two-patch fits by the measured tick-idle ones, scratchpad/csum_tick_fit.py D >= 5;
  corr-host (f = 1) replaces host, CSUM and two-patch memory by the correlated X<->Z decoder fits, D >= 7:
- scratchpad/corr_host.py (lenore_corr_host_20261130) and scratchpad/corr_csum_fit.py 7 (lenore_corr_csum_20261130))"""
+ scratchpad/corr_host.py (lenore_corr_host_20261130) and scratchpad/corr_csum_fit.py 7 (lenore_corr_csum_20261130));
+ corr-fit=d7|alld7|alld9|p3d9 (with corr-host) swaps the CSUM / memory fit for one of the four D = 13 refits;
+ record of 2026-12-01 = the worst D over the four:
+   for f in d7 alld7 alld9 p3d9; do footprint_tick_proxy.py 1 e2e=1e-3,36.9,6.38e-5 c713=10.8 corr-host corr-fit=$f escape-gap census-sparse; done
+   (10^-12: e2e=1e-3,46.1,2.28e-5 c713=5.1)"""
 import sys
 
 from primepower_msd import footprint as FP, host_census as HC
@@ -47,6 +51,17 @@ if "corr-host" in sys.argv[1:]:   # 2026-11-30: correlated decoder, same weighte
     FP.HOST_Z4.update(A=0.259, p_th=9.04e-3)
     FP.CSUM_Z4.update(A=1.527, p_th=9.70e-3); FP.BASE2_Z4.update(A=1.167, p_th=9.70e-3)
     HC.CSUM_X.update(A=1.120, p_th=9.10e-3); HC.BASE2_X.update(A=0.907, p_th=9.10e-3)
+    CORR_FITS = {   # 2026-12-01 refits with D = 13 (scratchpad/corr_csum_fit.py, see its docstring): (CSUM, memory, p_th) avg; X basis
+        "d7": ((1.527, 1.167, 9.70e-3), (1.120, 0.907, 9.10e-3)),
+        "alld7": ((0.793, 0.580, 8.26e-3), (0.650, 0.501, 7.95e-3)),
+        "alld9": ((0.335, 0.222, 7.20e-3), (0.288, 0.193, 6.97e-3)),
+        "p3d9": ((0.842, 0.600, 8.67e-3), (0.525, 0.373, 7.87e-3)),
+    }
+    for a in [a for a in sys.argv[1:] if a.startswith("corr-fit=")]:   # record = worst D over the four fits (MEAS_DISTILL 5k)
+        sys.argv.remove(a)
+        (cs, bs, pt), (cx, bx, px) = CORR_FITS[a[9:]]
+        FP.CSUM_Z4.update(A=cs, p_th=pt); FP.BASE2_Z4.update(A=bs, p_th=pt)
+        HC.CSUM_X.update(A=cx, p_th=px); HC.BASE2_X.update(A=bx, p_th=px)
 print(f"tick f={f}: HOST {FP.HOST_Z4}, CSUM {FP.CSUM_Z4}, BASE2_X {HC.BASE2_X}, CSUM_X {HC.CSUM_X}")
 import textwrap
 src = open(FP.__file__).read().split('if __name__ == "__main__":\n', 1)[1]

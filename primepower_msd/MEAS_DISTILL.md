@@ -488,7 +488,7 @@ class is the parity of its edge-set degree at B₁.  Decoding the level syndrome
 (|σ|+1, 1) mod 2 gives the two classes exactly; the lighter wins, the weight difference is the level's gap and the
 shot's gap is the minimum over levels; charges are then walked along the edge set the matcher returned (its strings may
 end on either boundary).  0.7 ms per shot, identical decisions to the plain matcher on every shot
-(`tests/test_surface_zd.py::test_gap_decoder_matches_plain_decoder`).  Failing shots have small gaps: at p = 2×10⁻³
+(`primepower_msd/tests/test_surface_zd.py::test_gap_decoder_matches_plain_decoder`).  Failing shots have small gaps: at p = 2×10⁻³
 the six failures of a 6.6k-shot sample had gaps 0.3–8 against a median of 21 and a 5th percentile of 12, and in the
 2×10⁵-attempt runs (both bases, 5×10⁻⁴–2×10⁻³) discarding the 5% lowest-gap kept shots removes every failure but one
 (at 2×10⁻³).  With a fine threshold grid (4×10⁵ attempts per sector at
@@ -1547,8 +1547,9 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
 
   X basis is the same within noise.  The gap alone does nothing (base-gap = base), so the whole gain is from the reweighting.
   The gain grows with D: 2–3× at D = 5, 6–8× at D = 11.
-  - Poisson fit, A (p/p_th)^((D+1)/2), D ≥ 7, both bases: base A = 0.14, p_th = 5.9×10⁻³ (the record decoder);
-    **corr A = 0.26, p_th = 9.05×10⁻³**.  D ≥ 5: 0.19 / 8.5×10⁻³.
+  - Fit A (p/p_th)^((D+1)/2) (`scratchpad/corr_host_fit.py 7`: surface_fit.fit, weighted log-linear, ≥ 5 events, p_fail < 0.1),
+    D ≥ 7, both bases: base A = 0.14, p_th = 5.9×10⁻³ (the record decoder); **corr A = 0.26, p_th = 9.04×10⁻³**.  D ≥ 5: 0.19 /
+    8.4×10⁻³.
   - At D = 21, 10⁻³: 4.4×10⁻¹⁰ (base) → 7.7×10⁻¹² (corr), 57× lower.
 - **Correlated decoding of the logical CSUM and two-patch memory** (`scratchpad/corr_csum.py`: the Pauli-frame seq decoder with
   both its source and sink decodes replaced by CorrGap, one other-sector decode over both patches; lenore, D = 5–11,
@@ -1591,7 +1592,8 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
     shrinks near threshold and does not follow the (D+1)/2 slope there.  The seq control matches within 15%.
   - At low p the D ≤ 11 data sit at or below the D ≥ 7 fit (D = 11, 2×10⁻³: CSUM Z 5 / X 6 vs 7.0 predicted per basis; memory 5 / 2
     vs 5.4).
-  - Refits including D = 13: D ≥ 7 all p gives CSUM 0.79, memory 0.58, p_th 8.26×10⁻³ (X 7.95×10⁻³).  D ≥ 9 all p gives 0.335 / 0.222 /
+  - Refits including D = 13 (`scratchpad/corr_csum_fit.py Dmin [pmax=3e-3] <D 5–11 file> <D 13 file>`; footprints via
+    `footprint_tick_proxy.py ... corr-host corr-fit=d7|alld7|alld9|p3d9`, see its docstring): D ≥ 7 all p gives CSUM 0.79, memory 0.58, p_th 8.26×10⁻³ (X 7.95×10⁻³).  D ≥ 9 all p gives 0.335 / 0.222 /
     7.2×10⁻³.  D ≥ 9, p ≤ 3×10⁻³ gives 0.84 / 0.60 / 8.67×10⁻³.  D ≥ 7, p ≤ 3×10⁻³ gives 1.46 / 1.11 / 9.59×10⁻³ (unchanged).
   - **Footprint range at 10⁻³** (correlated host and escape, one [[7,1,3]] round):
 
