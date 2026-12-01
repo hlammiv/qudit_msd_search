@@ -1604,6 +1604,22 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - The single-patch corr host has no D = 13 point; it uses the D ≥ 7 fit throughout.
   - **Record: 10⁻¹⁰ at 10⁻³ = D = 21, 7 112 q (central D = 19, 5 832); 10⁻¹² = D = 25, 10 056 q (central D = 23, 8 520).**  This is
     1.2–1.3× smaller than the frame decoder (8 520 / 13 512).
+- **d = 8 spot check of the correlated decoders** (local, 2026-12-01, `scratchpad/corr_d8_check.py`, `scratchpad/local_corr_d8.sh`;
+  `runs/surface/corr_d8_check.jsonl`).  Same shot counts as the d = 4 runs: host 10⁵ / 4×10⁴, CSUM and memory 6×10⁴ / 2×10⁴ at
+  2×10⁻³ / 3×10⁻³, D = 5 and 7, both bases.  Fails summed over bases, p and (for CSUM) CSUM/memory:
+
+  | | d = 4 base / corr | d = 8 base / corr | corr d8/d4 |
+  |---|---|---|---|
+  | host D = 5 | 2505 / 1107 | 2794 / 1289 | 1.16 |
+  | host D = 7 | 1203 / 321 | 1294 / 363 | 1.13 |
+  | CSUM+memory D = 5 | 12568 / 5442 | 13941 / 6020 | 1.11 |
+  | CSUM+memory D = 7 | 6157 / 1610 | 6743 / 1639 | 1.02 |
+
+  - The base→corr gain is d-independent (CSUM+memory 2.3× at D = 5, 3.8× / 4.1× at D = 7).  The d = 8 base decoder fails 5–15%
+    more often, and the corr rate tracks it; at D = 7 the CSUM+memory corr rate matches d = 4 to 2%.
+  - Per point, CSUM/memory corr agree within ±15%.  The one outlier is host D = 7 X at 2×10⁻³ (61 vs 40, ~2.6σ); the host fit does
+    not move any footprint.
+  - A ≤ 15% shift in A changes no D in the footprint (the ×2 sensitivity test above), so the record holds at d = 8.
 
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
