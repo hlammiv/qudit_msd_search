@@ -392,7 +392,8 @@ Z: class 0 — chosen from the 9 + 1 combinations by hyperedge share and discard
 1–2% of the fault probability is hyperedges and the escape fails at the percent level.  (ii) Faults that fire a
 postselected detector are removed from the error model (masking the detector columns instead left a boundary-edge
 class with the wrong observable and a first-order failure equal to the "undetectable" share — found by a
-single-fault test, `scratchpad/single_fault.py`).  (iii) **Decoder-certified first-order postselection**: at build
+single-fault test, 2026-10-26; that one-off script was not kept, its logs are `runs/surface/single_fault_X*.log`, and the
+check lives on as `surface_zd.misdecoded_patterns` below, tested in `primepower_msd/tests/test_surface_zd.py::test_misdecoded_patterns_first_order_certificate`).  (iii) **Decoder-certified first-order postselection**: at build
 time every kept single-fault syndrome (52k patterns) is decoded; the patterns the decoder gets wrong are postselected
 as well (`surface_zd.misdecoded_patterns`, `pattern_mask`).  The Z sector has none.  The X sector had 8 (mass
 0.50 p per attempt): a Z-type fault on a boundary qudit of the colour code during its last round — that qudit sits in

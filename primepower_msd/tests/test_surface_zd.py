@@ -61,3 +61,30 @@ def test_gap_decoder_matches_plain_decoder():
     for s in range(300):
         c1, _ = plain.decode(Dv[s]); c2, g = gap.decode(Dv[s])
         assert c1 == c2 and g >= 0.0
+
+
+def test_misdecoded_patterns_first_order_certificate():
+    """Decoder-certified first-order postselection (MEAS_DISTILL 5h; successor of the 2026-10-26 single-fault test):
+    misdecoded_patterns decodes every kept single-fault syndrome.  (a) A D = 3 memory decoder (fault distance 3) misdecodes
+    none, in both bases and at d = 4 and 8, with tick idle.  (b) It flags exactly the singles a broken (always-zero) decoder
+    gets wrong, with their full mass, and pattern_mask then removes exactly the shots holding one of them."""
+    from primepower_msd.surface_zd import misdecoded_patterns, pattern_mask
+    for d in (4, 8):
+        for basis in "ZX":
+            ex = Experiment(3, d, basis, tick_idle=1.0)
+            assert len(ex.dem.singles) > 0
+            assert misdecoded_patterns(ex.dem, PeelDecoder(ex.dem, 1e-3)) == {}
+    ex = Experiment(3, 4, "Z")
+
+    class Zero:
+        def decode(self, sigma):
+            return 0, False
+    bad = misdecoded_patterns(ex.dem, Zero())
+    want = {k: sum(od.values()) for k, od in ex.dem.singles.items() if max(od, key=od.get) % 4 != 0}
+    assert bad.keys() == want.keys() and all(abs(bad[k] - want[k]) < 1e-15 for k in want) and len(bad) > 0
+    keys = list(bad)[:3]
+    Dv = np.zeros((len(keys) + 1, ex.dem.n_det), dtype=np.int64)
+    for i, key in enumerate(keys):
+        for j, v in key:
+            Dv[i, j] = v
+    assert pattern_mask(keys, Dv).tolist() == [True] * len(keys) + [False]
