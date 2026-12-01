@@ -1577,6 +1577,33 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - The 10⁻¹² target is now under 10k qudits at 10⁻³.
   - **Sensitivity:** the D ≥ 5 fit gives the same D.  ×2 on every host A gives the same D (10⁻¹² err 9.1×10⁻¹³).  ×4 gives D = 21 / 25
     (7 112 / 10 056 q).
+- **D = 13 check of the correlated CSUM fit** (lenore, 3×10⁴ shots per point, both bases, CSUM and memory;
+  `runs/surface/lenore_corr_csum13_20261201/`).  Seq / corr fails vs the D ≥ 7 fit:
+
+  | | seq 3e-3 | corr 3e-3 | seq 4e-3 | corr 4e-3 |
+  |---|---|---|---|---|
+  | CSUM Z | 204 (pred 218) | 12 (pred 12) | 1405 (1630) | 167 (93) |
+  | CSUM X | 211 (218) | 17 (12) | 1423 (1630) | 188 (93) |
+  | memory Z | 184 (188) | 7 (9) | 1190 (1410) | 99 (71) |
+  | memory X | 184 (188) | 12 (9) | 1274 (1410) | 119 (71) |
+
+  - At 3×10⁻³ the fit holds (CSUM 29 vs 24 summed over bases).  At 4×10⁻³ the correlated rate is 1.4–2× the prediction: the gain
+    shrinks near threshold and does not follow the (D+1)/2 slope there.  The seq control matches within 15%.
+  - At low p the D ≤ 11 data sit at or below the D ≥ 7 fit (D = 11, 2×10⁻³: CSUM Z 5 / X 6 vs 7.0 predicted per basis; memory 5 / 2
+    vs 5.4).
+  - Refits including D = 13: D ≥ 7 all p gives CSUM 0.79, memory 0.58, p_th 8.26×10⁻³ (X 7.95×10⁻³).  D ≥ 9 all p gives 0.335 / 0.222 /
+    7.2×10⁻³.  D ≥ 9, p ≤ 3×10⁻³ gives 0.84 / 0.60 / 8.67×10⁻³.  D ≥ 7, p ≤ 3×10⁻³ gives 1.46 / 1.11 / 9.59×10⁻³ (unchanged).
+  - **Footprint range at 10⁻³** (correlated host and escape, one [[7,1,3]] round):
+
+    | target | D ≥ 7, p ≤ 3e-3 fit | the three other fits |
+    |---|---|---|
+    | 10⁻¹⁰ | D = 19, 5 832 q | D = 19–21, 5 832–7 112 q |
+    | 10⁻¹² | D = 23, 8 520 q | D = 25, 10 056 q |
+
+    Attempts/output are 554 (10⁻¹⁰) and 692 (10⁻¹²) in every case.
+  - The single-patch corr host has no D = 13 point; it uses the D ≥ 7 fit throughout.
+  - **Record: 10⁻¹⁰ at 10⁻³ = D = 21, 7 112 q (central D = 19, 5 832); 10⁻¹² = D = 25, 10 056 q (central D = 23, 8 520).**  This is
+    1.2–1.3× smaller than the frame decoder (8 520 / 13 512).
 
 ## 6. Open / next
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.

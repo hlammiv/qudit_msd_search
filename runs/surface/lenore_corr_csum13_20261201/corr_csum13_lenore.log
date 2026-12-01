@@ -1,0 +1,28 @@
+start Mon Nov 30 02:34:41 PM CST 2026
+tasks 8 chunks to run 24 done 0
+13 X False 0.003 2000 10000 base 55 corr 3 8654.3 s
+13 Z True 0.003 2000 10000 base 66 corr 5 8254.6 s
+13 Z False 0.003 2000 10000 base 62 corr 2 8807.4 s
+13 Z False 0.004 2000 10000 base 412 corr 32 9054.4 s
+13 X False 0.004 2000 10000 base 405 corr 43 9430.4 s
+13 X True 0.003 2000 10000 base 67 corr 3 9095.4 s
+13 Z True 0.004 2000 10000 base 467 corr 53 9816.7 s
+13 X True 0.004 2000 10000 base 468 corr 56 9678.4 s
+13 X False 0.003 2001 10000 base 66 corr 7 8503.4 s
+13 Z True 0.003 2001 10000 base 72 corr 4 8263.1 s
+13 Z False 0.003 2001 10000 base 63 corr 1 9042.2 s
+13 Z False 0.004 2001 10000 base 384 corr 35 9010.7 s
+13 X False 0.004 2001 10000 base 409 corr 36 9224.5 s
+13 X True 0.003 2001 10000 base 72 corr 10 8766.9 s
+13 Z True 0.004 2001 10000 base 471 corr 54 9223.0 s
+13 X True 0.004 2001 10000 base 482 corr 73 8674.0 s
+13 Z True 0.003 2002 10000 base 66 corr 3 8186.6 s
+13 X False 0.003 2002 10000 base 63 corr 2 8785.7 s
+13 Z False 0.003 2002 10000 base 59 corr 4 7933.5 s
+13 Z False 0.004 2002 10000 base 394 corr 32 8622.2 s
+13 X False 0.004 2002 10000 base 460 corr 40 8493.9 s
+13 X True 0.003 2002 10000 base 72 corr 4 8409.7 s
+13 X True 0.004 2002 10000 base 473 corr 59 8176.5 s
+13 Z True 0.004 2002 10000 base 467 corr 60 9905.9 s
+done 24 chunks
+done Tue Dec  1 06:36:42 AM CST 2026
