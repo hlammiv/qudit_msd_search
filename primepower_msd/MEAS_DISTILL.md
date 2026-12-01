@@ -1620,8 +1620,32 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - Per point, CSUM/memory corr agree within ±15%.  The one outlier is host D = 7 X at 2×10⁻³ (61 vs 40, ~2.6σ); the host fit does
     not move any footprint.
   - A ≤ 15% shift in A changes no D in the footprint (the ×2 sensitivity test above), so the record holds at d = 8.
+- **Rate with the correlated decoders** (`scratchpad/rate_footprint.py corr`, 2026-12-01).  Same timing model as the 2026-11-08
+  table (`runs/surface/attempt_time.jsonl`, early abort, 10 ticks per round, 702-qudit factory, 31-round [[7,1,3]] gadget).  D is the
+  record D (worst of the four fits).  At 7×10⁻⁴ and 5×10⁻⁴ the escape inputs are the old closed-window cut 7 at its UL (correlated
+  host and CSUM only); the footprint D there is 17 and 15 for 10⁻¹⁰ (was 19, 17), the same under all four fits.
+
+  | p, target (D, cut) | factory-rounds per output | one factory: qudits | qudits at a period of 31 / 100 / 1 000 rounds | best rate under 10k qudits |
+  |---|---|---|---|---|
+  | 10⁻³, 10⁻¹⁰ (21, corr 7) | 3 268 | 7 758 | 81k / 30.2k / 9.9k | 4 factories → 817 rounds (was none) |
+  | 10⁻³, 10⁻¹² (25, corr 9) | 4 080 | 10 702 | 103k / 38.8k / 13.5k | none (the 8 patches alone are 10 000) |
+  | 7×10⁻⁴, 10⁻¹⁰ (17, 7) | 1 284 | 5 326 | 34k / 13.8k / 6.0k | 7 factories → 183 rounds (was 6 → 214) |
+  | 5×10⁻⁴, 10⁻¹⁰ (15, 7) | 769 | 4 302 | 21k / 9.2k / 4.3k | 9 factories → 85 rounds (was 7 → 110) |
+
+  - The gadget-speed figures barely move (81k / 34k / 21k vs 79k / 35k / 22k): at a 31-round period the factories dominate, and the
+    correlated decoders shrink only the 8 logical patches.  The correlated escape costs slightly more attempts per output at 10⁻³
+    (554 vs 517), which offsets the smaller D there.
+  - What changes is the < 10k-qudit regime.  At 10⁻³ and 10⁻¹⁰ the freed qudits now hold 4 factories, one output per ~820 rounds
+    (~0.8 ms at 1 µs per round), where before even one factory did not fit.  At lower p the period under 10k drops 1.2–1.3×.
+  - The single-factory 10⁻¹² figure is 10 702 qudits with a separate factory; grafting the escape into the input slot (as for the
+    frame decoder) brings it to ≈ 10 075.
 
 ## 6. Open / next
+Potential future work (2026-12-01, not needed for the record): (a) a small-D end-to-end check of the footprint composition
+(cultivation → escape → host → [[7,1,3]] in one simulation at D = 5–7, p ≈ 2–3×10⁻³); (b) biased Z_{2^k} noise (errors weighted
+by 2-adic order) on host + CSUM at D = 5–9; (c) the correlated escape at 5×10⁻⁴ (60/404 slices checkpointed on lenore,
+`runs/surface/ckpt_5e4_s500000_corr`) and at 7×10⁻⁴, so the low-p rows use correlated escape inputs; (d) a D = 15 correlated CSUM
+point at 2×10⁻³ to narrow the record-vs-central fit range.
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
 2. Done: w = 50 outer on 9500 inputs for [[112,50]] (γ 1.372, ≈ 9.6k qudits).  Open: smaller w = 26 outer (< 2080).
 3. Done (§5e): circuit-level model; first-order Clifford floor a_C = 0.36 exact for [[7,1,3]] (cannot be made second order without consuming encoded outputs); sparse encoders 1.5–2.6× fewer CSUMs.  Open: a structured (recursive) sparse normal basis for RM(1,m) to remove the heavy tail.
