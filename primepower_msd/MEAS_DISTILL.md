@@ -1642,6 +1642,29 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
     (~0.8 ms at 1 µs per round), where before even one factory did not fit.  At lower p the period under 10k drops 1.2–1.3×.
   - The single-factory 10⁻¹² figure is 10 702 qudits with a separate factory; grafting the escape into the input slot (as for the
     frame decoder) brings it to ≈ 10 075.
+- **Causality of the correlated decoder** (`scratchpad/corr_window.py`, `scratchpad/lenore_corr_window.sh`, lenore 6 workers,
+  2026-12-01, 5.4 h; `runs/surface/lenore_corr_window_20261201/`).  The correlated decoders reweight the main sector with one
+  decode of the other sector over the whole record.  Here the other sector is instead decoded in sliding windows: for each
+  round k, only its detectors in rounds [k − b, k + b] are decoded and the traversed edges starting in round k are kept.  The
+  main sector is decoded as before.  Same seeds and shots as the d = 4 sweeps: all 212 base and full-record corr counts
+  reproduce the earlier runs exactly.  Fails summed over both bases (CSUM row: CSUM + memory):
+
+  | | p | base | corr (full) | b = 0 | b = 1 | b = 2 | b = 4 |
+  |---|---|---|---|---|---|---|---|
+  | host D = 5 | 2e-3 / 3e-3 | 1104 / 1403 | 446 / 661 | 743 / 954 | 474 / 702 | 447 / 676 | 446 / 661 |
+  | host D = 7 | 2e-3 / 3e-3 | 428 / 772 | 85 / 236 | 235 / 445 | 99 / 264 | 97 / 249 | 85 / 238 |
+  | host D = 9 | 2e-3 / 3e-3 | 131 / 421 | 23 / 70 | 73 / 238 | 32 / 105 | 25 / 90 | 24 / 72 |
+  | CSUM D = 5 | 2e-3 / 3e-3 | 6149 / 6419 | 2442 / 3000 | 4214 / 4528 | 2554 / 3189 | 2480 / 3029 | 2446 / 2993 |
+  | CSUM D = 7 | 2e-3 / 3e-3 | 2488 / 3669 | 565 / 1045 | 1576 / 2520 | 684 / 1264 | 608 / 1155 | 573 / 1040 |
+
+  - b = 0 (each round alone) keeps only about half of the gain, so the test is sensitive to the look-ahead.
+  - b = 4 matches the full record to within 3% at every point.  The deficit at fixed b grows with D (b = 1: 1.06 at D = 5,
+    1.2 at D = 7, 1.4–1.5 at D = 9; b = 2: ≤ 1.02, 1.05–1.14, 1.09–1.29), so the look-ahead the gain needs grows with D, as
+    the buffer of a sliding-window matching decoder does.
+  - Limit: these memories have only D rounds, so at D = 9 a window with b = 4 already spans 9 of the 10 detector rounds.  The
+    test shows that the reweighting needs only a local look-ahead of order D/2 here.  It does not test b ≈ D on records much
+    longer than D, which needs a full sliding-window decoder (future work).
+  - Footprint: unchanged if the decoder buffers about D rounds, the usual sliding-window choice.
 
 ## 6. Open / next
 Potential future work (2026-12-01, not needed for the record): (a) a small-D end-to-end check of the footprint composition
