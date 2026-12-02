@@ -1701,9 +1701,9 @@ use only information available at decision time.  Text errors found in the revie
   for the T states, no time to teleport them, and no S-type correction.  *Modeled below: about +1.5k qudits.*
 - *Idle while waiting.* The configurations under 10k qudits produce one output per ≈ 820–3 300 rounds.  The error budget
   charges a 31-round gadget with all inputs ready (τ_F = 0).  *Modeled below: free at first order.*
-- *Factory area.* The headline counts the factory as 56 qudits and the rate model as 702.  With a separate factory, 7 112 /
+- *Factory area.* The headline counts the factory as 56 qudits and the rate model as 702 (resolved below: 702 throughout).  With a separate factory, 7 112 /
   10 056 become 7 758 / 10 702; with the escape grafted into the input slot they become about +75.
-- *Gadget depth.* The rate model uses 31 rounds, which is the dense gadget.  The record's sparse gadget has depth 35, which
+- *Gadget depth.* The rate model uses 31 rounds, which is the dense gadget (resolved below: the staged sparse round takes 39).  The record's sparse gadget has depth 35, which
   gives ≈ 73k instead of 81k at 10⁻³.
 - *Uncharged:*
   - growing the D = 15 escape patch to D = 21–25;
@@ -1749,11 +1749,45 @@ use only information available at decision time.  Text errors found in the revie
   Qudits = 9 × 2D² + 702.  A second factory adds 702 and halves the period.
 - So the staging itself costs about 1.5k qudits, mostly the real factory.  The post-check X faults cost one step of D at
   every p.  At 10⁻³ the most pessimistic fit then gives 10⁻¹⁰ just above 10k, while the central fit stays at 8 640.
-- *Still not modeled:*
-  - routing between the factory, storage and block;
-  - the S-type correction as a real gadget (taken as τ_T rounds; the error does not depend on τ_T);
-  - moving the escaped state from the D = 15 graft patch into the storage patch;
-  - τ_F > 0.
+- *Clifford gates* (checked 2026-12-02):
+  - Fourier gates.  All five F / FD uses in the gadget (`meas_circuit.build`) are |+⟩ preparations or X-basis readouts,
+    which the surface code does natively.  So τ_F = 0 is exact, not an assumption.
+  - T-teleport correction.  For outcome m the correction is diagonal with C X C† = X Z^{−m} (checked at d = 4 and 8), which
+    is an S-type Clifford and never a Pauli.
+    - CSUM, F and Paulis cannot make it, so the protocol needs one non-CSS primitive: the resource S^a|+⟩, a stabilizer
+      state of the Pauli X Z^a.  It is prepared by a logical mixed-Pauli measurement (twist-based, the analog of the qubit
+      Y basis) and teleported in with Pauli feed-forward.  This primitive is assumed, not simulated.
+    - It is prepared in the storage patch after that patch's T state is consumed, which needs 2D + 4 ≤ Δ rounds, so it
+      adds a patch only at high factory rates.
+    - Its faults are single-qudit Clifford errors on a wire of the encoded block, so first-order ones are caught, like the
+      teleport faults (tgate: exposure 0).
+    - Its time doesn't matter, since the block's wait is free.
+  - The diagonal corrections cannot simply be deferred.  They commute with the T layers and stay diagonal through the
+    CSUMs, but they do not commute with the X-basis readouts of the control and the S-pivots.
+- *Transfer from the graft patch.*  Growing D = 15 → D takes about D rounds at distance ≥ 15.  That is about D q_store(15)
+  ≈ 2×10⁻⁸ of error, which enters only cubically.  It is now in p_s.  Grafting directly inside the storage patch costs no
+  qudits.
+- *Layout* (`t_staging.py table` → `runs/meas_distill/t_staging_table.json`).  Tiles of 2D² are 8 block patches plus
+  1 storage patch.
+  - Transversal CSUMs between patches (no routing) assume hardware that can couple patches directly, e.g. movable ions or
+    atoms.
+  - Lattice-surgery estimates use Litinski's block tile counts (arXiv:1808.02892), 1.5 n + 3 (compact) and 2 n + 4
+    (intermediate).  These keep the transversal CSUM error model, which is not measured for lattice surgery.  Their
+    longer round (≈ 35 D rounds) still fits inside the factory-limited period.
+
+  | p, target | transversal: central (pessimistic) | compact | intermediate |
+  |---|---|---|---|
+  | 10⁻³, 10⁻¹⁰ | D = 21, 8 640 (D = 23, 10 224) | 15 255 (18 159) | 20 106 (23 978) |
+  | 10⁻³, 10⁻¹² | D = 25, 11 952 (D = 27, 13 824) | 21 327 (24 759) | 28 202 (32 778) |
+  | 7×10⁻⁴, 10⁻¹⁰ | D = 17, 5 904 (D = 19, 7 200) | 10 239 (12 615) | 13 418 (16 586) |
+  | 5×10⁻⁴, 10⁻¹⁰ | D = 15, 4 752 (D = 17, 5 904) | 8 127 (10 239) | 10 602 (13 418) |
+
+- *Rate* (central fit, transversal layout; `paper/fig/figdata/footprint_staged.json`).  The staged round with τ_T = 2 takes
+  39 rounds, so that is the fastest possible period.
+  - Fastest: 98.7k qudits at 10⁻³ (128 factories); 147k for 10⁻¹²; 50.7k at 7×10⁻⁴; 27.0k at 5×10⁻⁴.
+  - Best under 10k: at 10⁻³ and 10⁻¹⁰, 2 factories and one output per 1 630 rounds (9 342 q).  At 7×10⁻⁴, 6 factories
+    and 214 rounds.  At 5×10⁻⁴, 6 factories and 135 rounds.  10⁻¹² at 10⁻³ does not fit under 10k.
+  - These supersede the 31-round rate table of §5k.
 
 **Robustness of the extrapolation:**
 - The fits carry no parameter uncertainty, and the extrapolation spans about 5–7 factors of Λ beyond the data (§5k).

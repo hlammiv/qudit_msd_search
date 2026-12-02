@@ -21,13 +21,15 @@ Error per output = floor(staged exposures, D) + c p_in^3 + 35 [(p_in + p_s)^3 - 
 the target under the worst of the four corr refits (record convention).
 Qudits = 8 x 2D^2 + N_store x 2 D_s^2 + N_land x 2D^2 + F x 702.
 
-python scratchpad/t_staging.py [check]      (check: tau_T = 0, no storage -> the record D = 21 / 25)
+python scratchpad/t_staging.py [check|table]   (check: tau_T = 0, no storage -> the record D = 21 / 25;
+  table: the final model of MEAS_DISTILL 5l, central and pessimistic fits, three layouts -> runs/meas_distill/t_staging_table.json)
 """
 import itertools as it
 import json
 import math
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 from primepower_msd import host_census as HC
 
@@ -40,11 +42,12 @@ FITS_X = {"d7": (1.120, 0.907, 9.10e-3), "alld7": (0.650, 0.501, 7.95e-3),   # f
 # p, target: (escape cut, attempts per kept input A, p_in UL, c of the measured escape failures)
 RECIPE = {(1e-3, 1e-10): (7, 36.9, 6.38e-5, 10.8), (1e-3, 1e-12): (9, 46.1, 2.28e-5, 5.1),
           (7e-4, 1e-10): (7, 11.4, 1.0e-4, 3.148), (5e-4, 1e-10): (7, 5.6, 6.6e-5, 3.148)}   # low p: old closed-window cut 7, uniform c
-T_ATT = {r["p"]: r for r in map(json.loads, open("runs/surface/attempt_time.jsonl"))}
+ROOT = Path(__file__).resolve().parents[1]
+T_ATT = {r["p"]: r for r in map(json.loads, open(ROOT / "runs/surface/attempt_time.jsonl"))}
 
 P, C, INPUTS = HC.gadget(D4, True, seed=0, tries=1)     # the record's sparse gadget: 41 CSUMs, depth 35, exposures 1 / 2
 T_LAYERS = {C.zops[k] for k in C.zops if k != "inputs"}
-LAZY = "eager" not in sys.argv[1:]                       # lazy: a reset qudit is prepared one round before its first gate
+LAZY = "eager" not in sys.argv[1:] or __name__ != "__main__"                       # lazy: a reset qudit is prepared one round before its first gate
 
 
 def t_in(p, A):
@@ -52,7 +55,7 @@ def t_in(p, A):
     return A * (t["cult_mean_ticks"] + t["cult_accept"] * t["esc_mean_ticks"]) / TICKS_PER_ROUND
 
 
-def staged_faults(Delta, N_store, N_land, tau_T, tau_g):
+def staged_faults(Delta, N_store, N_land, tau_T, tau_g, deliver=False):
     """host_census.faults_logical with T steps and state arrivals.  States: m = 0 the input (stored, used at t = 0),
     m = 1..14 the T states in order of use; state m is in storage at avail(m)."""
     d, units = D4, range(1, D4)
@@ -129,8 +132,9 @@ def staged_faults(Delta, N_store, N_land, tau_T, tau_g):
                 last[q] = (k, s + tau_T); free[q] = s + tau_T
                 m += 1
         T_end = max([T_end] + list(free.values()))
-    for q in list(last):
-        idle(q, T_end)
+    if not deliver:                                               # record convention: outputs idle until the gadget ends
+        for q in list(last):
+            idle(q, T_end)
     assert m == 15
     return F, T_end
 
@@ -182,6 +186,93 @@ def solve(p, target, F_fact, N_store, Ds, N_land, tau_T, Dmax=41):
                         T_end=ex["T_end"], gate=ex["gate"], rounds=ex["rounds"], xtype=ex["xtype"], Delta=Delta)
     return None
 
+
+# ---------------------------------------------------------------- final model (MEAS_DISTILL 5l, 2026-12-02)
+K_CHECK = next(k for k, op in enumerate(C.ops) if op[0] == "M")   # readout of the check control: X faults after it are real
+
+
+def x_infidelity(d=D4):
+    """Mean 1 - |<T|X^a|T>|^2 over a != 0 on the gadget's magic state (the escaping carrier)."""
+    import numpy as np
+    from primepower_msd.cultivation import escaping_carrier, modulus
+    psi = np.exp(2j * np.pi * np.array(escaping_carrier(d)) / modulus(d)) / np.sqrt(d)
+    return float(np.mean([1 - abs(np.vdot(psi, np.roll(psi, a))) ** 2 for a in range(1, d)]))
+
+
+W_X = x_infidelity()
+
+
+def split_exposures(Delta, tau_T=2):
+    """Staged gadget (one storage patch at D, output delivered when decoded): Z-type exposures plus the X-type ones whose
+    fault sits after the check readout, weighted by W_X.  X faults before the check are projected by it (MEAS_DISTILL 5e)."""
+    F, T_end = staged_faults(Delta, 1, 0, tau_T, 0, deliver=True)
+    gate_c = ("gate", "tgate"); round_c = ("idle", "tidle", "meas", "prep")
+    N, NZ, _ = HC.census(C, INPUTS, D4, F)
+    post = [f for f in F if f[0] >= K_CHECK]
+    Np, NZp, _ = HC.census(C, INPUTS, D4, post)
+    xg = sum(Np[c] - NZp[c] for c in ("gate_x", "tgate_x"))
+    xr = sum(Np[c] - NZp[c] for c in Np if c not in ("gate_x", "tgate_x"))
+    return dict(gate=sum(NZ[c] for c in gate_c) + W_X * xg, rounds=sum(NZ[c] for c in round_c) + W_X * xr,
+                z_gate=sum(NZ[c] for c in gate_c), z_rounds=sum(NZ[c] for c in round_c), xpost_gate=xg, xpost_rounds=xr,
+                xpre=sum(N.values()) - sum(NZ.values()) - xg - xr, T_end=T_end)
+
+
+# One-round inputs per p: (label, attempts per kept input A, p_in UL, c); 1e-3 correlated escape, low p old closed-window cut 7
+INPUTS_P = {1e-3: [("corr cut 7", 36.9, 6.38e-5, 10.8), ("corr cut 9", 46.1, 2.28e-5, 5.1)],
+            7e-4: [("cut 7", 11.4, 1.0e-4, 3.148)], 5e-4: [("cut 7", 5.6, 6.6e-5, 3.148)]}
+GRAFT_D = 15
+
+
+def layout_tiles(layout, D, Delta):
+    """Logical tiles of 2D^2: 8 block patches + 1 storage patch.  The S-type correction resource S^a|+> is prepared in the
+    storage patch after its T state is consumed (D rounds) if that fits before the next state arrives, else one more tile.
+    'transversal': patches couple by transversal CSUM (no routing); 'compact' / 'intermediate': lattice-surgery blocks with
+    Litinski's tile counts 1.5 n + 3 and 2 n + 4 (A Game of Surface Codes, arXiv:1808.02892)."""
+    n = 9 + (0 if 2 * D + 4 <= Delta else 1)
+    return {"transversal": n, "compact": 1.5 * n + 3, "intermediate": 2 * n + 4}[layout]
+
+
+def footprint(p, target, fits, layout="transversal", F_fact=1, ex_cache={}):
+    """Smallest odd D whose worst error over `fits` meets the target with one [[7,1,3]] round; best input per p."""
+    best = None
+    for lab, A, p_in, c in INPUTS_P[p]:
+        Delta = t_in(p, A) / F_fact
+        key = (p, A, F_fact)
+        if key not in ex_cache:
+            ex_cache[key] = split_exposures(Delta)
+        ex = ex_cache[key]
+        for D in range(13, 45, 2):
+            W = Delta + D + D                                       # wait in storage + growth from the D = 15 graft patch
+            p_s = Delta * q_store(p, D) + D * q_store(p, GRAFT_D)
+            cubic = c * p_in ** 3 + 35 * ((p_in + p_s) ** 3 - p_in ** 3)
+            err = max(floor(ex, p, D, f) for f in fits) + cubic
+            if err <= target:
+                q = int(round(layout_tiles(layout, D, Delta) * 2 * D * D)) + F_fact * FACTORY_Q
+                r = dict(p=p, target=target, input=lab, D=D, qudits=q, err=err, attempts=15 * A, period=max(15 * Delta, ex["T_end"]),
+                         layout=layout, F=F_fact, p_s=p_s)
+                if best is None or (q, r["attempts"]) < (best["qudits"], best["attempts"]):
+                    best = r
+                break
+    return best
+
+
+CENTRAL, ALL = ["d7"], list(FITS_X)
+
+
+if __name__ == "__main__" and "table" in sys.argv[1:]:
+    ex = split_exposures(t_in(1e-3, 36.9))
+    print(f"X^a infidelity on the carrier (d = 4): {W_X:.3f}; exposures: Z gate {ex['z_gate']:.2f} rounds {ex['z_rounds']:.2f}, "
+          f"X after the check gate {ex['xpost_gate']:.2f} rounds {ex['xpost_rounds']:.2f}, X before (projected) {ex['xpre']:.2f}")
+    rows = []
+    for layout in ("transversal", "compact", "intermediate"):
+        print(f"--- layout {layout}")
+        for p, tgt in ((1e-3, 1e-10), (1e-3, 1e-12), (7e-4, 1e-10), (5e-4, 1e-10)):
+            c_, w_ = footprint(p, tgt, CENTRAL, layout), footprint(p, tgt, ALL, layout)
+            print(f"  p={p:.0e} {tgt:.0e}: central D={c_['D']} {c_['qudits']} q ({c_['input']}, {c_['attempts']:.0f} att, "
+                  f"{c_['period']:.0f} rounds/out) | pessimistic D={w_['D']} {w_['qudits']} q")
+            rows += [dict(c_, fits="central"), dict(w_, fits="worst")]
+    json.dump(rows, open(ROOT / "runs/meas_distill/t_staging_table.json", "w"), indent=1)
+    sys.exit()
 
 if __name__ == "__main__":
     if "check" in sys.argv[1:]:
