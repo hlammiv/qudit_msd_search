@@ -269,7 +269,8 @@ basis, the inverse network, and syndrome readout (S-pivots in X, ancillas in Z).
 γ and T-per-output ignore where the Cliffords run.  The first-order term forces the last stage's Cliffords onto
 logical qudits of a host code with p_L(D) ≲ target / a_C, and at ~2D² physical qudits per logical qudit a
 2080-input round is ~10⁵–10⁶ physical qudits.  What fits under 10k is **cultivation (56 physical qudits, p_cult ≈
-9×10⁻⁷ at p = 10⁻³) → one single-check [[7,1,3]] round on 8 logical qudits** (1 input + 6 block + 1 control):
+9×10⁻⁷ at p = 10⁻³; hook-free model, retracted in CULTIVATION_PLAN §13, the pipeline now scores cultivation end to end through
+the escape, §5k) → one single-check [[7,1,3]] round on 8 logical qudits** (1 input + 6 block + 1 control):
 its output 3.15 p_cult³ ≈ 2×10⁻¹⁸ is far below any target, so the host distance is set entirely by the Clifford
 floor 0.36 p_L(D) < target.  Model: p_L(D) = 0.1 (p/p_th)^{(D+1)/2}, F(D) = 2D², escape of the cultivated state
 into the host costs one p_L(D) (the host parameters were assumptions when this section was written; §5g measures
@@ -531,13 +532,16 @@ undecomposed hyperedge mass, 30 postselected detectors) and reproduce the d = 4 
 
 **d = 16** (`graft_run variants … 16`, `runs/surface/graft_variants_d16.jsonl`, 2×10⁵ attempts per sector and point, local,
 2026-11-02; 15–20 min per task once the DEM is built): reproduces d = 8.  One class at 10⁻³: 7 (X) + 8 (Z) failures in
-1.08×10⁵ kept per sector, 6.9×10⁻⁵ per kept attempt summed over sectors (d = 8: 7.7×10⁻⁵), discard 0.459 (d = 8: 0.451); at
+1.08×10⁵ kept per sector, 1.39×10⁻⁴ per kept attempt summed over sectors (d = 8: 1.55×10⁻⁴; the 6.9 / 7.7×10⁻⁵ quoted here
+before were per-sector averages), discard 0.459 (d = 8: 0.451); at
 2×10⁻³ 31 + 28 in 5.9×10⁴ (d = 8: 45 + 24).  Gap recipe: no failure at cut 13 or 15 in 1.08×10⁵ (10⁻³) and 5.8×10⁴
 (2×10⁻³) kept per sector; failing gaps ≤ 9.0 (10⁻³) and ≤ 8.1 (2×10⁻³).  Discard grows by under 1 point from d = 8 to d = 16.
 **d = 32** (`graft_variants_d32.jsonl`, 2×10⁵ attempts per sector and point, lenore, finished 2026-11-02): reproduces
 d = 8 / 16.  One class at 10⁻³: 9 (X) + 5 (Z) in 1.07×10⁵ kept per sector, 1.3×10⁻⁴ summed, discard 0.464; at 2×10⁻³
 38 + 27 in 5.7×10⁴ (1.1×10⁻³), discard 0.713.  Gap recipe: no failure at cut 13 or 15 at either p; failing gaps ≤ 7.8
-(10⁻³) and ≤ 7.0 (2×10⁻³); discard at cut 15 0.473 (10⁻³), 0.74 (2×10⁻³).  The escape is d-independent through d = 32.
+(10⁻³) and ≤ 7.0 (2×10⁻³); discard at cut 15 0.473 (10⁻³), 0.74 (2×10⁻³).  This escape (one class, readout gap, no tick idle)
+is d-independent through d = 32.  The recipe of record (closed-window gap, f = 1, priors) is run only at d ≤ 16, and its
+correlated version only at d = 4; at d = 16 its clean floor is ≈ 1.5× d = 4 (§5k).
 (The pair-certified recipe, *one+pairs\**, is not run beyond d = 8: certification decodes every pair of colour-region
 single-fault patterns, ~10¹⁰ pairs per sector at d = 16.)
 | p | recipe | X sector | Z sector | total per kept attempt | joint discard | d = 4 (§5h) |
@@ -1550,7 +1554,10 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   The gain grows with D: 2–3× at D = 5, 6–8× at D = 11.
   - Fit A (p/p_th)^((D+1)/2) (`scratchpad/corr_host_fit.py 7`: surface_fit.fit, weighted log-linear, ≥ 5 events, p_fail < 0.1),
     D ≥ 7, both bases: base A = 0.14, p_th = 5.9×10⁻³ (the record decoder); **corr A = 0.26, p_th = 9.04×10⁻³**.  D ≥ 5: 0.19 /
-    8.4×10⁻³.
+    8.4×10⁻³.  (The frame-decoder footprint used the earlier f = 1 fit in `footprint_tick_proxy.TICK`, A 0.084–0.092,
+    p_th 5.42×10⁻³; the 0.14 / 5.9×10⁻³ refit here is not used anywhere.)
+  - Neither host fit sets a D in the record: with `escape-gap` and `census-sparse` the footprint uses only the X-basis two-patch
+    CSUM and memory fits (`host_census.py`), and the host enters only through the 2D² qudits per patch.
   - At D = 21, 10⁻³: 4.4×10⁻¹⁰ (base) → 7.7×10⁻¹² (corr), 57× lower.
 - **Correlated decoding of the logical CSUM and two-patch memory** (`scratchpad/corr_csum.py`: the Pauli-frame seq decoder with
   both its source and sink decodes replaced by CorrGap, one other-sector decode over both patches; lenore, D = 5–11,
@@ -1568,17 +1575,28 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - Fit (`scratchpad/corr_csum_fit.py`, the csum_tick_fit method, D ≥ 7, both bases): **corr CSUM A = 1.53, memory 1.17,
     p_th = 9.70×10⁻³** (X: 1.12 / 0.91, 9.10×10⁻³; D ≥ 5: 1.08 / 0.89, 9.06×10⁻³).
   - The seq control on the same shots gives 0.741 / 0.641 / 5.81×10⁻³, which reproduces the csum-tick record fit.
-  - The fit rms is 0.23 (vs 0.09 for seq) because the gain still grows with D.  The pure (D+1)/2 form is therefore conservative for
-    extrapolation.
-- **Footprints with the correlated host** (`footprint_tick_proxy.py 1 e2e=... c713=... corr-host escape-gap census-sparse`; the host
-  single patch, CSUM and memory all use the correlated fits; the escape inputs are those of the correlated escape above):
-  - **10⁻¹⁰ at 10⁻³: D = 19, 5 832 qudits** (was D = 23, 8 520), one round.  It costs 554 attempts/output from correlated cut 7 (err 4.0×10⁻¹¹).
-  - **10⁻¹² at 10⁻³: D = 23, 8 520 qudits** (was D = 29, 13 512), one round, from correlated cut 9 (UL 2.28×10⁻⁵, c = 5.1).
+  - The fit rms is 0.23 (vs 0.09 for seq) because the gain still grows with D.  At 1.5–2×10⁻³ the data fall faster with D than
+    the fit, so there the pure (D+1)/2 form is conservative.  At 3×10⁻³ it is not: CSUM D = 11 and 13 sit 1.27× and 1.17× above it.
+  - The record uses the X-basis fit (1.12 / 0.91 / 9.10×10⁻³), and about 75% of its Clifford floor is the CSUM − memory difference.
+    The fit forces CSUM and memory to share p_th.  The pooled X data at D ≥ 9, p ≤ 3×10⁻³ give CSUM/memory 1.46 ± 0.17
+    against the fit's 1.235, an excess about 2× the fit (1.3σ).  This still meets 10⁻¹⁰ at D = 19 (≈ 6×10⁻¹¹), and the alld9
+    refit (X ratio 1.49) covers it.
+  - No fit reports a covariance.  From the D slope, δ ln p_th ≈ 0.05 (1σ), which is a factor ≈ 1.7 at D = 21 and 1.9 at
+    D = 25 on p_L.
+  - The fit points at different p share seeds (the seed omits p), so their residuals are correlated.
+- **Footprints with the correlated host** (`footprint_tick_proxy.py 1 e2e=... c713=... corr-host escape-gap census-sparse`; CSUM and
+  memory use the correlated X-basis fits; the single-patch host fit is not used, see above; the escape inputs are those of the
+  correlated escape above).  *Superseded by the record below (worst of four refits); kept for the central fit:*
+  - 10⁻¹⁰ at 10⁻³: D = 19, 5 832 qudits (was D = 23, 8 520), one round.  It costs 554 attempts/output from correlated cut 7 (err 4.0×10⁻¹¹).
+  - 10⁻¹² at 10⁻³: D = 23, 8 520 qudits (was D = 29, 13 512), one round, from correlated cut 9 (UL 2.28×10⁻⁵, c = 5.1).
     It costs 692 attempts/output (err 4.9×10⁻¹³).  Cuts 7/8 need two rounds at D = 23.
-  - 5×10⁻⁴ (old escape inputs): 10⁻¹⁰ D = 15, 3 656 q; 10⁻¹² D = 17, 4 680 q.
-  - The 10⁻¹² target is now under 10k qudits at 10⁻³.
-  - **Sensitivity:** the D ≥ 5 fit gives the same D.  ×2 on every host A gives the same D (10⁻¹² err 9.1×10⁻¹³).  ×4 gives D = 21 / 25
-    (7 112 / 10 056 q).
+  - 5×10⁻⁴ (old escape inputs): 10⁻¹⁰ D = 15, 3 656 q; 10⁻¹² D = 17, 4 680 q (central fit, two rounds, 1 261 attempts/output).
+  - With the central fit the 10⁻¹² target is under 10k qudits at 10⁻³.  With the record fit it is not (10 056).
+  - **Sensitivity (central fit):** the D ≥ 5 fit gives the same D.  ×2 on every host A gives the same D (10⁻¹² err 9.1×10⁻¹³).
+    ×4 gives D = 21 / 25 (7 112 / 10 056 q).  Under the record (worst) fit, ×2 holds at 10⁻¹⁰ (5.8×10⁻¹¹ at D = 21) but not
+    at 10⁻¹² (alld9 at D = 25: 1.23×10⁻¹², so D = 27).
+  - The 10⁻¹² record at D = 25 needs the measured c = 5.1 (12 events at cut 9).  With the uniform worst case c = 35 the alld9 fit
+    gives 1.001×10⁻¹² and just fails.
 - **D = 13 check of the correlated CSUM fit** (lenore, 3×10⁴ shots per point, both bases, CSUM and memory;
   `runs/surface/lenore_corr_csum13_20261201/`).  Seq / corr fails vs the D ≥ 7 fit:
 
@@ -1596,9 +1614,11 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   - Refits including D = 13 (`scratchpad/corr_csum_fit.py Dmin [pmax=3e-3] <D 5–11 file> <D 13 file>`; footprints via
     `footprint_tick_proxy.py ... corr-host corr-fit=d7|alld7|alld9|p3d9`, see its docstring): D ≥ 7 all p gives CSUM 0.79, memory 0.58, p_th 8.26×10⁻³ (X 7.95×10⁻³).  D ≥ 9 all p gives 0.335 / 0.222 /
     7.2×10⁻³.  D ≥ 9, p ≤ 3×10⁻³ gives 0.84 / 0.60 / 8.67×10⁻³.  D ≥ 7, p ≤ 3×10⁻³ gives 1.46 / 1.11 / 9.59×10⁻³ (unchanged).
+    The central fit `d7` in the code is the D = 5–11 file alone (1.527 / 1.167 / 9.70×10⁻³), not this D = 13-inclusive refit;
+    both give the same D.  The four refits vary only Dmin and pmax: they are a spread, not a bound.
   - **Footprint range at 10⁻³** (correlated host and escape, one [[7,1,3]] round):
 
-    | target | D ≥ 7, p ≤ 3e-3 fit | the three other fits |
+    | target | central fit (`d7`) | the three other fits |
     |---|---|---|
     | 10⁻¹⁰ | D = 19, 5 832 q | D = 19–21, 5 832–7 112 q |
     | 10⁻¹² | D = 23, 8 520 q | D = 25, 10 056 q |
@@ -1611,7 +1631,7 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   `runs/surface/corr_d8_check.jsonl`).  Same shot counts as the d = 4 runs: host 10⁵ / 4×10⁴, CSUM and memory 6×10⁴ / 2×10⁴ at
   2×10⁻³ / 3×10⁻³, D = 5 and 7, both bases.  Fails summed over bases, p and (for CSUM) CSUM/memory:
 
-  | | d = 4 base / corr | d = 8 base / corr | corr d8/d4 |
+  | | d = 4 base-gap / corr | d = 8 base-gap / corr | corr d8/d4 |
   |---|---|---|---|
   | host D = 5 | 2505 / 1107 | 2794 / 1289 | 1.16 |
   | host D = 7 | 1203 / 321 | 1294 / 363 | 1.13 |
@@ -1620,8 +1640,9 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
 
   - The base→corr gain is d-independent (CSUM+memory 2.3× at D = 5, 3.8× / 4.1× at D = 7).  The d = 8 base decoder fails 5–15%
     more often, and the corr rate tracks it; at D = 7 the CSUM+memory corr rate matches d = 4 to 2%.
-  - Per point, CSUM/memory corr agree within ±15%.  The one outlier is host D = 7 X at 2×10⁻³ (61 vs 40, ~2.6σ); the host fit does
-    not move any footprint.
+  - The host rows' base column is `fails_base_gap` (base alone: d = 8 D = 5 2810, D = 7 1307; base-gap = base within ±2%).
+  - Per point, CSUM/memory corr agree within ±17%.  The one outlier is host D = 7 X at 2×10⁻³ (61 vs 40, ~2.1σ as a two-sample
+    Poisson test); the host fit does not move any footprint.  The check covers D = 5 and 7 only.
   - A ≤ 15% shift in A changes no D in the footprint (the ×2 sensitivity test above), so the record holds at d = 8.
 - **Rate with the correlated decoders** (`scratchpad/rate_footprint.py corr`, 2026-12-01).  Same timing model as the 2026-11-08
   table (`runs/surface/attempt_time.jsonl`, early abort, 10 ticks per round, 702-qudit factory, 31-round [[7,1,3]] gadget).  D is the
@@ -1658,13 +1679,74 @@ Pooling (`scratchpad/pool_corr_res.py`): residual failures over 3 seeds / their 
   | CSUM D = 7 | 2e-3 / 3e-3 | 2488 / 3669 | 565 / 1045 | 1576 / 2520 | 684 / 1264 | 608 / 1155 | 573 / 1040 |
 
   - b = 0 (each round alone) keeps only about half of the gain, so the test is sensitive to the look-ahead.
-  - b = 4 matches the full record to within 3% at every point.  The deficit at fixed b grows with D (b = 1: 1.06 at D = 5,
-    1.2 at D = 7, 1.4–1.5 at D = 9; b = 2: ≤ 1.02, 1.05–1.14, 1.09–1.29), so the look-ahead the gain needs grows with D, as
+  - b = 4 matches the full record to within 3% at every point but one (host D = 9, 2×10⁻³: 24 vs 23, one event).  The deficit
+    at fixed b grows with D (b = 1: 1.06 at D = 5, 1.12–1.21 at D = 7, 1.4–1.5 at D = 9; b = 2: ≤ 1.02, 1.05–1.14, 1.09–1.29), so the look-ahead the gain needs grows with D, as
     the buffer of a sliding-window matching decoder does.
   - Limit: these memories have only D rounds, so at D = 9 a window with b = 4 already spans 9 of the 10 detector rounds.  The
     test shows that the reweighting needs only a local look-ahead of order D/2 here.  It does not test b ≈ D on records much
     longer than D, which needs a full sliding-window decoder (future work).
-  - Footprint: unchanged if the decoder buffers about D rounds, the usual sliding-window choice.
+  - Footprint: unchanged if the decoder buffers about D rounds, the usual sliding-window choice.  That buffer at D = 21–25 is an
+    extrapolation.  The windowed decode zeroes the other sector's detectors outside the window (pessimistic), and the main
+    sector still uses the full record.
+
+## 5l. Referee review (2026-12-02, read-only; three independent passes, nothing rerun)
+Every headline number reproduces by hand from the raw data.  These include the 16D² + 56 qudit counts, 554 / 692 attempts per
+output, the pooled escape ULs, the D = 21 / 25 record and the rate table.  The correlated decoder and every keep rule of record
+use only information available at decision time.  Text errors found in the review are corrected in place above (§5f, §5h d = 16,
+§5k).  The following are open, and the record does not yet include them.
+
+**Resource model (could raise the qudit count):**
+- *T staging.* The [[7,1,3]] round consumes 15 magic states, 1 input and 14 T gates on the block.  `meas_circuit.py` replaces T
+  by identity and `host_census.py` gives T zero duration.  The 8-patch count (1 input + 6 block + 1 control) has no patches
+  for the T states, no time to teleport them, and no S-type correction.
+- *Idle while waiting.* The configurations under 10k qudits produce one output per ≈ 820–3 300 rounds.  The error budget
+  charges a 31-round gadget with all inputs ready (τ_F = 0).
+- *Factory area.* The headline counts the factory as 56 qudits and the rate model as 702.  With a separate factory, 7 112 /
+  10 056 become 7 758 / 10 702; with the escape grafted into the input slot they become about +75.
+- *Gadget depth.* The rate model uses 31 rounds, which is the dense gadget.  The record's sparse gadget has depth 35, which
+  gives ≈ 73k instead of 81k at 10⁻³.
+- *Uncharged:*
+  - growing the D = 15 escape patch to D = 21–25;
+  - routing;
+  - transversal CSUMs between patches, which assume suitable hardware;
+  - Fourier gates, assumed free by frame tracking (τ_F = 15 costs about one D step);
+  - two of the 10 ticks per round, which carry no data noise in the memory circuit (8 noisy layers per round).
+- *X-type census faults.* The census drops X-type logical faults on the argument that the check projects them away (§5e).
+  X^a idle faults on output wires after the check are not undone by it.  The exposure is 19.0 idle and 5.67 gate for the
+  dense gadget.  This needs a check.
+
+**Robustness of the extrapolation:**
+- The fits carry no parameter uncertainty, and the extrapolation spans about 5–7 factors of Λ beyond the data (§5k).
+- No test certifies the correlated decoder's fault distance.  `misdecoded_patterns` covers the base decoder only.
+- The correlated decoder is tested on one CSUM between two patches, not on the gadget's 41 CSUMs on 8 patches.  It also
+  shrinks memory relatively more than the CSUM.
+- The d = 16 recipe of record has a ≈ 1.5× higher clean floor.  Cultivation acceptance drifts 0.452 → 0.431 from d = 4 to 32.
+
+**Cultivation and escape:**
+- The 9.1×10⁻⁷ / 1.5×10⁻⁷ cultivation numbers (acceptance 0.45 / 0.67) are the hook-free model (CULTIVATION_PLAN §13).
+  The pipeline uses `par-hooks-f1`: acceptance ≈ 0.288 at 10⁻³, scored end to end through the escape.  The attempt counts
+  already include it.
+- The certificate `misdecoded_patterns` is not part of the recipe of record.  The rule is `none`: certificate hits are recorded,
+  not discarded.  It could not be used anyway with an immediate decision, since its detectors include the final readout.
+- The exact-T check at d₁ = 5 gives 1.0000 on the total error.  The T-sensitive part has 2.2 vs 2 events and cannot exclude a
+  gap of several ×.  The strong evidence is the exact error on proxy-correct shots, 3.3 weight units.
+  - About 34 weight units (≈ 10⁻⁶ per accepted state) sit on shots the proxy rejects and the exact T accepts.  The escape
+    never sees these.  If they are discarded like other residuals the impact is ≈ 3×10⁻⁷ per kept state; in the worst case
+    it is ≈ 1.7×10⁻⁵, comparable to the cut-9 UL.
+  - The branch_t proxy acceptance (0.2840) differs from the escape runs' (0.2872–0.2880) by ≈ 17σ, for nominally the same
+    circuit.  Not yet explained.
+- The correlated cuts 7 / 9 and their c values are chosen and evaluated on the same seed-400000 clean sample.  The
+  look-elsewhere effect is mild: the curve is monotone and the cuts adjacent.
+- The ULs sum Garwood 90% limits of the residual and clean parts separately, so they are conservative, not exact 90% CL.
+
+**Background claims:**
+- The transversal-vs-rate no-go for d = 2ⁿ and the T-check "theorem" (CULTIVATION_PLAN) are checked exhaustively at
+  d = 4, 8, 16, not proved.
+- a_C = 0.36 is exact for the dense gadget under depolarizing logical noise.  The record uses the census instead.
+- The "10× under-count" of the depolarizing a_C holds for the dense gadget (14–15× at D = 19–21).  For the sparse gadget of
+  the record it is ≈ 3.3×.
+- The sparse-encoder ratio is 1.14–2.64× ([[64,26]] 1.49×).  The best-exposure gadget (41 CSUMs, depth 35) is not the
+  CSUM-minimal network.
 
 ## 6. Open / next
 Potential future work (2026-12-01, not needed for the record): (a) a small-D end-to-end check of the footprint composition
@@ -1672,6 +1754,8 @@ Potential future work (2026-12-01, not needed for the record): (a) a small-D end
 by 2-adic order) on host + CSUM at D = 5–9; (c) the correlated escape at 5×10⁻⁴ (60/404 slices checkpointed on lenore,
 `runs/surface/ckpt_5e4_s500000_corr`) and at 7×10⁻⁴, so the low-p rows use correlated escape inputs; (d) a D = 15 correlated CSUM
 point at 2×10⁻³ to narrow the record-vs-central fit range.
+Items 1–9 are a dated log.  Their footprint numbers belong to the recipe of their date; the current record is §5k and its
+open caveats are §5l.
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.
 2. Done: w = 50 outer on 9500 inputs for [[112,50]] (γ 1.372, ≈ 9.6k qudits).  Open: smaller w = 26 outer (< 2080).
 3. Done (§5e): circuit-level model; first-order Clifford floor a_C = 0.36 exact for [[7,1,3]] (cannot be made second order without consuming encoded outputs); sparse encoders 1.5–2.6× fewer CSUMs.  Open: a structured (recursive) sparse normal basis for RM(1,m) to remove the heavy tail.
