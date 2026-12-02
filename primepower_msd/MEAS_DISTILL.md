@@ -1698,9 +1698,9 @@ use only information available at decision time.  Text errors found in the revie
 **Resource model (could raise the qudit count):**
 - *T staging.* The [[7,1,3]] round consumes 15 magic states, 1 input and 14 T gates on the block.  `meas_circuit.py` replaces T
   by identity and `host_census.py` gives T zero duration.  The 8-patch count (1 input + 6 block + 1 control) has no patches
-  for the T states, no time to teleport them, and no S-type correction.
+  for the T states, no time to teleport them, and no S-type correction.  *Modeled below: about +1.5k qudits.*
 - *Idle while waiting.* The configurations under 10k qudits produce one output per ≈ 820–3 300 rounds.  The error budget
-  charges a 31-round gadget with all inputs ready (τ_F = 0).
+  charges a 31-round gadget with all inputs ready (τ_F = 0).  *Modeled below: free at first order.*
 - *Factory area.* The headline counts the factory as 56 qudits and the rate model as 702.  With a separate factory, 7 112 /
   10 056 become 7 758 / 10 702; with the escape grafted into the input slot they become about +75.
 - *Gadget depth.* The rate model uses 31 rounds, which is the dense gadget.  The record's sparse gadget has depth 35, which
@@ -1713,7 +1713,47 @@ use only information available at decision time.  Text errors found in the revie
   - two of the 10 ticks per round, which carry no data noise in the memory circuit (8 noisy layers per round).
 - *X-type census faults.* The census drops X-type logical faults on the argument that the check projects them away (§5e).
   X^a idle faults on output wires after the check are not undone by it.  The exposure is 19.0 idle and 5.67 gate for the
-  dense gadget.  This needs a check.
+  dense gadget.  Confirmed for the sparse gadget below: these faults cost one step of D.
+
+**T staging, waiting and X-type faults: modeled 2026-12-02** (`scratchpad/t_staging.py`, `runs/meas_distill/t_staging.jsonl`):
+- *Model.* Each T is a teleport from a storage patch, either directly at D or grown from D_s through landing patches.  It
+  uses one transversal CSUM on the block wire, then τ_T rounds of measurement, feed-forward and correction.  Factories
+  deliver one kept state per Δ = t_in / F rounds, and the block waits for each one.  Resets are just in time.  The host_census
+  frame simulation counts the exposures.  `t_staging.py check` reproduces the record, D = 21 / 25.
+- *Waiting is free at first order.* With F = 1 the round stretches to about 3 060 rounds, but the Z-type exposures stay at
+  1.0 / 2.0 for τ_T = 2 and for τ_T = 21.  The reason is that every waiting wire carries the encoded [[7,1,3]] block, so
+  the check or the decoder catches any single-wire fault.
+  - The X-type growth seen at first was an artifact: an as-soon-as-possible reset prepared the check control at t = 0, and
+    it idled through every wait.
+  - Two faults during one wait cost about (7 W q_round)² ≈ 10⁻¹⁷.
+- *Best layout.* One storage patch at D and no landing patches.  Storage error p_s = W q_store ≲ 2×10⁻¹⁰ enters only
+  cubically.  Staging therefore adds one 2D² patch plus the real factory, 702 qudits instead of 56.
+- *X-type faults after the check count.*
+  - The census's undetected X-type exposure is 23: gate 7, idle 14, prep 2.
+  - The 9 that occur before T layer 1 are projected by the check, as argued in §5e.
+  - The rest are decoder-phase faults on the output wire: gate 4 and idle 8, of which 2 are the output idling until the
+    gadget ends.  The check cannot project these.
+  - On the gadget's actual magic state (the escaping carrier), X^a costs an infidelity of 0.83 on average at d = 4, 0.93 at
+    d = 8 and 0.97 at d = 16, with a maximum of 1.
+  - All of the record's Z-type round exposure (2.0) is the output idling to the gadget end.  The output can instead be
+    delivered as soon as it is decoded.
+- *Footprint, worst of four fits, one factory (702 q):*
+
+  | p, target | record convention (Z only) | Z + 0.83 × post-check X, output delivered when decoded | rounds per output |
+  |---|---|---|---|
+  | 10⁻³, 10⁻¹⁰ | D = 21, 8 640 q (central D = 19, 7 200) | **D = 23, 10 224 q** (central D = 21, 8 640) | 3 265 |
+  | 10⁻³, 10⁻¹² | D = 25, 11 952 q | **D = 27, 13 824 q** (central D = 25, 11 952) | 4 079 |
+  | 7×10⁻⁴, 10⁻¹⁰ | D = 17, 5 904 q | **D = 19, 7 200 q** (central D = 17, 5 904) | 1 281 |
+  | 5×10⁻⁴, 10⁻¹⁰ | D = 15, 4 752 q | **D = 17, 5 904 q** (central D = 15, 4 752) | 768 |
+
+  Qudits = 9 × 2D² + 702.  A second factory adds 702 and halves the period.
+- So the staging itself costs about 1.5k qudits, mostly the real factory.  The post-check X faults cost one step of D at
+  every p.  At 10⁻³ the most pessimistic fit then gives 10⁻¹⁰ just above 10k, while the central fit stays at 8 640.
+- *Still not modeled:*
+  - routing between the factory, storage and block;
+  - the S-type correction as a real gadget (taken as τ_T rounds; the error does not depend on τ_T);
+  - moving the escaped state from the D = 15 graft patch into the storage patch;
+  - τ_F > 0.
 
 **Robustness of the extrapolation:**
 - The fits carry no parameter uncertainty, and the extrapolation spans about 5–7 factors of Λ beyond the data (§5k).
