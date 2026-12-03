@@ -4,6 +4,8 @@
 states, run on physical 2^s-level qudits, and the hand-off of their outputs to a separate qubit QPU. This is not
 the ring Z_{2^k} program (`primepower_msd/`) and not the cultivation paper.*
 
+**Next session: start at §6a, the task list for the handoff.**
+
 **Tags.** Every number carries a tag:
 - **[pub]** is published, with the reference next to it.
 - **[der]** is derived here, with the arithmetic shown.
@@ -316,6 +318,92 @@ Meesala 2303.17684. The ~10% interface tolerance is from Ramette et al. 2302.012
   symbol, and SUM through the compiled ladder of FACTS.md §6.
 - Compare with ions, which have the cleanest current numbers.
 - Deliverable: a hardware requirements table, in the style of FACTS.md §9.
+
+## 6a. Handoff: task list for the next session
+
+**Status at the end of 2026-12-03.**
+- **Done.** This file: the protocol, hardware, link, and demand tables (§2–4), the kill criteria (§5), and the
+  work plan (§6).
+- **Not done.** No code has been written and no simulation has run.
+- **Unverified.** Two arXiv IDs come from search summaries only: 2611.33299 (qudit review) and 2507.15799 (Ba⁺
+  25-level). The remaining ID gaps are task 0.6 below.
+
+**Before starting.**
+- **Ask before running anything long.** The user runs simulations only on request. A counting script (Phase 1) is
+  analysis, but confirm it before running any Monte Carlo (Phase 2).
+- **Re-download the sources.** The 2026-12-03 text extracts were in the session scratchpad, which may be cleared.
+  Put each download in its own new directory, keep the scripts elsewhere, and read with `python -I`.
+  - GPRW: `arxiv.org/html/2608.09727`, or the PDF.
+  - Koh et al.: on the Desktop as `~/Desktop/2601.20927v1.pdf`.
+  - Litinski: 1905.06903.
+  - Hardware papers: 2304.11159 and 2304.11841.
+- **Library and memory limits.** `galois` (v0.4.6) is installed and used by `qmsd/`. Cap memory per the
+  resource-caution memory: `ulimit -v 4000000` and single-thread BLAS.
+
+**Phase 0 tasks (reading, to fill the gaps in §2).**
+- **0.1** In GPRW §4.5 and App. C–D, find the leading error coefficients for 8CS→TOF#, 16CS→TOF#, 12CS→CS,
+  16CCZ→2CCZ, 24CCZ→4CCZ, 64T→1 F₄-CCZ, and 64T→2TOF# (its fp). Enter them in §2.1–2.2.
+- **0.2** Resolve the 16CS→2CS distance: Table 1 says d=3, while Table 8 gives 944p⁴, which behaves as d=4.
+- **0.3** Read GPRW Prop. C.4 and App. D.1: exactly how a protocol is run (injection of U[g_i] Pauli-product gates
+  on m qudits), and which operations the time model ignores. Phase 1 counts exactly these.
+- **0.4** Read Koh et al. 2601.20927. Collect the phantom-code property, the binarization of qudit codes, and the
+  Hadamard teleportation gadget (their Fig. 13, cited in GPRW App. A.3). Also record its noisy-simulation numbers
+  (1–2 orders of magnitude lower logical infidelity than the surface code for GHZ and Trotter tasks).
+- **0.5** Re-check the realigned Litinski Table 1 rows (§2.3) and the two garbled transmon numbers (Liu et al.
+  SU(4) Clifford error, and the pairing of the two CX durations in Seifert et al.).
+- **0.6** Open each arXiv ID in §8 once and confirm its title. Fix or remove any that fail.
+- **Deliverable:** §2 with no "not given" cells, and a short changelog at the end of this file.
+
+**Phase 1 tasks (an exact counting script, `qudit_for_qubit_msd/count_ops.py`).**
+- **1.1 Build the codes over GF(4).** Use `galois.GF(4)` and the self-dual basis {ω, ω²}.
+  - the d=2 4CS→CS code (GPRW Eq. 70 with k=1)
+  - the d=3 21CS→4CS code (projective plane P²_{F₄}, GPRW §4.5 / Eq. 71 family)
+  - the concatenated [[4^m,1,2^m]]₄ code for m = 2, 3 (GPRW App. A.3).
+- **1.2 Self-tests before any counting:**
+  - Triorthogonality checks for CS (GPRW Eq. 67).
+  - Binarized parameters: [[2·4^m, 2, d_X = 4·3^{m−1} / d_Z = 2^m]] for the concatenated code, by brute-force
+    distance at m = 2.
+  - Leading error coefficient of 4CS→CS = 12, by enumerating weight-2 input faults.
+  - The level assignment of §3.1: CS|γ⟩ = i^{γ³ − tr γ} puts the phase i on γ = 1 = bits (1,1).
+- **1.3 Classify every operation of each protocol as run in 0.3** into (a) single-qudit gates (level phases and
+  permutations), (b) relabelings, (c) two-qudit gates (GF(4) SUM), and (d) syndrome-extraction gates.
+  - Count each class per output state.
+  - Do this in two ways: with the code as a logical layer on surface-code patches (the GPRW model), and with the
+    [[4^m]]₄ code as the physical host on ququarts.
+- **1.4 Score each count** with the §3.2 gate errors: transmon, SRF, and ion columns, plus a qubit baseline at 0.3%
+  CZ and 0.05% single-qubit error [asm]. Report the share of physical error that lives inside a qudit, and the
+  break-even ratio of intra-qudit to inter-qudit error.
+- **Deliverable:** a "Phase 1 results" section here with the K2 verdict. Commit the script with its self-tests as
+  a pytest file, `qudit_for_qubit_msd/test_count_ops.py`.
+
+**Phase 2 tasks (cost per output, with confirmation before any Monte Carlo).**
+- **2.1 Analytic volume per output** at equal output error (10⁻⁹ and 10⁻¹²) for three hosts:
+  - GPRW on a qubit surface code, with GPRW's time units converted at τ = d cycles [asm, §4.2]
+  - the same protocols on packed ququarts
+  - cultivation + 8T→CCZ (Gidney–Shutty–Jones, and Gidney 2505.15917).
+- **2.2 Answer open question 1** (§7): a correlated two-bit ququart error, against independent bit errors, in the
+  binarized code. Count the weight-2 binarized logicals that are a single qudit error.
+- **2.3 Only if 2.1 survives:** a small circuit-level simulation of the [[16,1,4]]₄ (m=2) host with ququart noise
+  to estimate a threshold (open question 2).
+- **Deliverable:** the U1 and U2 verdicts (K6).
+
+**Phase 3 tasks (link model, analytic).**
+- **3.1** The pairs per logical state as a function of d_link and interface error p_I for lattice-surgery
+  teleportation. This replaces the crude d² of §4.4 with a count from Ramette et al. 2302.01296.
+- **3.2** The number of links needed to deliver 1e4–1e5 states/s, as a curve over the pair rate R (12.5 kHz to
+  5 MHz).
+- **3.3** Route M4: is teleporting the binarized [[2·4^m,2]] code into a surface code cheaper than generic lattice
+  surgery?
+- **Deliverable:** the K3 and K4 verdicts.
+
+**Phase 4 tasks (only if Phases 1–3 leave a window).** Write the SRF and ion requirement table, mapping the winner
+onto SNAP plus beamsplitter (FACTS.md §6) and onto ion light-shift gates.
+
+**Open loose ends.**
+- The GPRW per-state versus any-error conventions (2368p⁴ vs 2720p⁴) must be matched when comparing with
+  Litinski's p_out.
+- §4.2 assumes τ = 15 µs. Phase 2.1 replaces it.
+- The demand for lattice gauge theory has T counts but no runtime. Ask the user for a target runtime.
 
 **What this program does not need.**
 - The ring Z_{2^k} machinery (2-adic decoders, signed color codes), because the arithmetic here is GF(2^s), not
