@@ -1,0 +1,19 @@
+{
+ "p": 0.0007,
+ "seed_off": 700000,
+ "shots": 2000000,
+ "n_clean": 10000000,
+ "accepted": 836187,
+ "nontrivial": 69619,
+ "frames": "frames.npz",
+ "frames_sha": "79fe226419b0a5da",
+ "residual_external": [],
+ "host": "lucia",
+ "machine": "x86_64",
+ "python": "3.12.12",
+ "rev": "50c7d3c",
+ "variant": "one+gap-tick1-closed",
+ "cfg": "par-hooks-f1",
+ "slice": 50000,
+ "priors": "priors_d4_p7e-4_s0.npz"
+}

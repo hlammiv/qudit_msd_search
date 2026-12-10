@@ -18,31 +18,55 @@ import time
 import numpy as np
 
 from primepower_msd.logical_csum import CsumExperiment, SequentialDecoder
-from primepower_msd.surface_zd import P_BUILD, PeelDecoder, build_dem, propagate_basis
+from primepower_msd.surface_zd import P_BUILD, PeelDecoder, build_dem, propagate_basis_sparse
 from primepower_msd.zdsim import FrameSim
 import corr_escape as CE
 
 
+SEQ_P_FREE = ("d", "pos_src", "pos_snk", "dem_src", "dem_snk", "shadow", "ambiguous", "n_shadow")
+
+
+def csum_model(ex: CsumExperiment, p0: float = 3e-3) -> dict:
+    """Everything CorrSeq needs that does not depend on p (DEMs at unit location probability, shadows, joint tables).  The
+    expensive part of the setup (the basis-fault propagation); pickle it once per (D, basis, csum) and build CorrSeq for any p
+    with CorrSeq(ex, p, model=...).  p0 only sets the throwaway decoders SequentialDecoder builds."""
+    mem, sector = ex.mem, ex.sector
+    sq = SequentialDecoder(mem, sector, p0)
+    other = "Z" if sector == "X" else "X"
+    sel_o = np.nonzero(mem.det_sector == other)[0]
+    dem_o = build_dem(mem, other)
+    sel = ex.sel
+    prop = propagate_basis_sparse(mem)
+    J_src = CE.joint_table(mem, sel[sq.pos_src], sel_o, None, sq.dem_src.edges, dem_o.edges, prop=prop)
+    src, snk = (0, 1) if sector == "X" else (1, 0)
+    snk_q = set(mem.data[snk] + mem.anc[snk])
+    locs = [(k, kind, [q for q in qs if (set(q) if kind == "DEP2" else {q}) <= snk_q]) for k, kind, qs in mem.noise_locs]
+    mem_snk = dataclasses.replace(mem, noise_locs=[l for l in locs if l[2]])
+    J_snk = CE.joint_table(mem_snk, sel[sq.pos_snk], sel_o, None, sq.dem_snk.edges, dem_o.edges)
+    return dict(seq={k: getattr(sq, k) for k in SEQ_P_FREE}, sel_o=sel_o, dem_o=dem_o, J_src=J_src, J_snk=J_snk)
+
+
 class CorrSeq:
-    def __init__(self, ex: CsumExperiment, p: float):
-        mem, sector = ex.mem, ex.sector
-        self.seq = sq = SequentialDecoder(mem, sector, p)
-        self.d = mem.d
-        other = "Z" if sector == "X" else "X"
-        self.sel_o = np.nonzero(mem.det_sector == other)[0]
-        dem_o = build_dem(mem, other)
-        sel = ex.sel
-        prop = propagate_basis(mem)
-        J_src = CE.joint_table(mem, sel[sq.pos_src], self.sel_o, None, sq.dem_src.edges, dem_o.edges, prop=prop)
-        src, snk = (0, 1) if sector == "X" else (1, 0)
-        snk_q = set(mem.data[snk] + mem.anc[snk])
-        locs = [(k, kind, [q for q in qs if (set(q) if kind == "DEP2" else {q}) <= snk_q]) for k, kind, qs in mem.noise_locs]
-        mem_snk = dataclasses.replace(mem, noise_locs=[l for l in locs if l[2]])
-        J_snk = CE.joint_table(mem_snk, sel[sq.pos_snk], self.sel_o, None, sq.dem_snk.edges, dem_o.edges)
-        self.c_src = CE.CorrGap(sq.dem_src, dem_o, J_src, p)
-        self.c_snk = CE.CorrGap(sq.dem_snk, dem_o, J_snk, p)
-        self.c_snk.other = self.c_src.other                     # one other-sector decode per shot
+    def __init__(self, ex: CsumExperiment, p: float, matcher: str = "pymatching", model: dict | None = None):
+        m = model if model is not None else csum_model(ex, p)
+        sq = object.__new__(SequentialDecoder)            # the record 'seq' decoder at this p, from the p-free parts
+        for k, v in m["seq"].items():
+            setattr(sq, k, v)
+        sq.dec_src, sq.dec_snk = PeelDecoder(sq.dem_src, p), PeelDecoder(sq.dem_snk, p)
+        self.seq = sq
+        self.d = sq.d
+        self.sel_o = m["sel_o"]
+        dem_o, J_src, J_snk = m["dem_o"], m["J_src"], m["J_snk"]
+        Gap = CE.CorrGap if matcher == "pymatching" else __import__("corr_fb").CorrGapFB
+        self.c_src = Gap(sq.dem_src, dem_o, J_src, p)
+        self.c_snk = Gap(sq.dem_snk, dem_o, J_snk, p, other=self.c_src.other)   # one other-sector decode per shot
         self.nj = (len(J_src), len(J_snk))
+        self.flip = ex.sector != "X"
+
+    def base(self, sigma):
+        """The plain record 'seq' decode in (control, target) order, as CsumExperiment.make_decoder."""
+        c = self.seq.decode(sigma)
+        return c[::-1] if self.flip else c
 
     def decode(self, sigma, sig_other, used=None):        # used: a precomputed other-sector edge set (corr_window)
         d, sq = self.d, self.seq

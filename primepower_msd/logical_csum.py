@@ -26,7 +26,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from .surface_zd import P_BUILD, Memory, PeelDecoder, build_dem, propagate_basis, rotated_code
+from .surface_zd import P_BUILD, Memory, PeelDecoder, build_dem, propagate_basis, propagate_basis_sparse, rotated_code
 from .zdsim import Circuit, FrameSim, check_determinism
 
 
@@ -146,16 +146,19 @@ class SequentialDecoder:
         self.dec_src, self.dec_snk = PeelDecoder(dem_src, p), PeelDecoder(dem_snk, p)
         self.dem_src, self.dem_snk = dem_src, dem_snk
         # shadow of every source edge: sink detector pattern and sink-observable coefficient per unit multiplier of the edge's pattern
-        faults, per_loc, V, O = propagate_basis(dataclasses.replace(mem, obs=mem.obs_all[snk]))
-        Vs = V[:, sel]
+        faults, per_loc, V, O = propagate_basis_sparse(dataclasses.replace(mem, obs=mem.obs_all[snk]))
+        Vsrc = V[:, sel[self.pos_src]].tocsr(); Vsnk = V[:, sel[self.pos_snk]].tocsr()    # sparse rows (same values as dense)
+        for M_ in (Vsrc, Vsnk):
+            M_.eliminate_zeros(); M_.sort_indices()
         units = [lam for lam in range(1, d) if lam % 2]
         inv = {lam: next(mu for mu in units if (lam * mu) % d == 1) for lam in units}
         votes = {}
-        for f in range(len(faults)):
-            vs = Vs[f, self.pos_src]; vk = Vs[f, self.pos_snk]
-            dets = np.nonzero(vs)[0]
-            if len(dets) == 0 or len(dets) > 2:
+        for f in np.nonzero(np.diff(Vsrc.indptr) > 0)[0]:
+            a0, b0 = Vsrc.indptr[f], Vsrc.indptr[f + 1]
+            if b0 - a0 > 2:
                 continue
+            dets = Vsrc.indices[a0:b0]; dv = Vsrc.data[a0:b0]
+            vs = {int(j): int(v) for j, v in zip(dets, dv)}
             key = (int(dets[0]), int(dets[1]) if len(dets) == 2 else -1)
             e = dem_src.edges.get(key)
             if e is None:
@@ -165,7 +168,8 @@ class SequentialDecoder:
             if lam is None:
                 continue
             mu = inv[lam]
-            shadow = tuple((int(j), int(mu * vk[j] % d)) for j in np.nonzero(vk)[0])
+            a1, b1 = Vsnk.indptr[f], Vsnk.indptr[f + 1]
+            shadow = tuple((int(j), int(mu * int(v) % d)) for j, v in zip(Vsnk.indices[a1:b1], Vsnk.data[a1:b1]))
             o = int(mu * O[f] % d)
             vt = votes.setdefault(key, {})
             vt[(shadow, o)] = vt.get((shadow, o), 0) + 1
@@ -204,8 +208,14 @@ class CsumExperiment:
         assert bad == [], f"non-deterministic detectors {[self.mem.circ.det_tags[i] for i in bad[:8]]}"
         self.sector = "X" if basis == "Z" else "Z"
         self.sel = np.nonzero(self.mem.det_sector == self.sector)[0]
-        self.dems = [build_dem(dataclasses.replace(self.mem, obs=o), self.sector) for o in self.mem.obs_all]
+        self._dems = None                  # independent-decoder models, built on first use (the 'seq' decoder never reads them)
         self.locations = sum(len(qs) for _, _, qs in self.mem.noise_locs)
+
+    @property
+    def dems(self):
+        if self._dems is None:
+            self._dems = [build_dem(dataclasses.replace(self.mem, obs=o), self.sector) for o in self.mem.obs_all]
+        return self._dems
 
     def make_decoder(self, p: float):
         """Returns a function sigma -> (correction for observable 0 (control), observable 1 (target))."""

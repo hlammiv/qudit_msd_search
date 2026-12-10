@@ -236,6 +236,84 @@ def propagate_basis(mem: Memory, chunk: int = 2000):
     return faults, per_loc, V, O % d
 
 
+_PROP_CACHE = []          # [(circ, fault -> row, V csr, meas columns -> position, R csr)], newest last
+
+
+def propagate_basis_sparse(mem: Memory, chunk: int = 2000):
+    """propagate_basis with V as a scipy CSR matrix (int16, no stored zeros), cached per circuit.
+
+    The dense V of a two-patch D = 15 CSUM model is ~20 GB; a basis fault fires a handful of detectors, so CSR is ~1000x
+    smaller.  The propagation is run once per circuit object (models built from dataclasses.replace(mem, ...) share it):
+    the cache keeps the detector rows and the measurement responses of every measurement any observable of `mem` reads
+    (mem.obs and mem.obs_all), so another sector, observable or a subset of the noise locations (sink-only models) is a
+    row selection.  Values equal propagate_basis exactly."""
+    from scipy.sparse import csr_matrix, vstack
+    faults, per_loc = _basis_faults(mem)
+    c, d = mem.circ, mem.d
+    obs_sets = [mem.obs] + list(getattr(mem, "obs_all", None) or [])
+    mcols_need = sorted({i for o in obs_sets for i, _ in o})
+    ent = None
+    for e in reversed(_PROP_CACHE):
+        if e[0] is c and all(f in e[1] for f in faults) and all(i in e[3] for i in mcols_need):
+            ent = e
+            break
+    if ent is None:
+        mcols = np.array(mcols_need, dtype=np.int64)
+        blocks, rblocks = [], []
+        order = sorted(range(len(faults)), key=lambda i: faults[i][0])     # by op: a chunk starts at its first fault
+        for lo in range(0, len(faults), chunk):
+            part = [faults[i] for i in order[lo:lo + chunk]]
+            forced = {}
+            for s, (k, q, ax) in enumerate(part):
+                forced.setdefault(k, []).append((s, q, ax))
+            forced_arr = {}
+            for k, lst in forced.items():
+                qs = sorted(set(q for _, q, _ in lst))
+                col = {q: i for i, q in enumerate(qs)}
+                P = np.zeros((len(part), len(qs), 2), dtype=np.int64)
+                mask = np.zeros(len(part), dtype=np.int64)
+                for s, q, ax in lst:
+                    P[s, col[q], 0 if ax == "x" else 1] = 1; mask[s] = 1
+                forced_arr[k] = [(mask, qs, P)]
+            sim = FrameSim(c, len(part), np.random.default_rng(0), gauge=False).run(scale=0.0, forced=forced_arr, start=min(forced_arr))
+            blocks.append(csr_matrix(sim.detector_values().astype(np.int16)))
+            rblocks.append(csr_matrix((sim.meas[:, mcols] % d).astype(np.int16)))
+            del sim
+        V = vstack(blocks, format="csr") if blocks else csr_matrix((0, len(c.detectors)), dtype=np.int16)
+        R = vstack(rblocks, format="csr") if rblocks else csr_matrix((0, len(mcols)), dtype=np.int16)
+        back = np.empty(len(faults), dtype=np.int64); back[np.array(order, dtype=np.int64)] = np.arange(len(faults))
+        V = V[back]; R = R[back]                                                  # rows back in fault order
+        V.sort_indices(); R.sort_indices()
+        ent = (c, {f: i for i, f in enumerate(faults)}, V, {int(i): j for j, i in enumerate(mcols)}, R)
+        _PROP_CACHE.append(ent)
+        del _PROP_CACHE[:-4]                 # a handful of circuits at most
+    _, idx, Vfull, mpos, R = ent
+    rows = np.fromiter((idx[f] for f in faults), dtype=np.int64, count=len(faults))
+    full = len(rows) == Vfull.shape[0] and np.array_equal(rows, np.arange(len(rows)))
+    V = Vfull if full else Vfull[rows]
+    Rr = R if full else R[rows]
+    coef = np.zeros(R.shape[1], dtype=np.int64)
+    for i, cf in mem.obs:
+        coef[mpos[i]] += cf
+    O = (Rr.astype(np.int64) @ coef) % d if R.shape[1] else np.zeros(len(faults), dtype=np.int64)
+    return faults, per_loc, V, np.asarray(O, dtype=np.int64).ravel()
+
+
+def _rows_compact(Vc, rows):
+    """(sorted union of the nonzero columns of rows `rows` of CSR Vc, dense int64 block rows x those columns)."""
+    if len(rows) == 0:
+        return np.zeros(0, np.int64), np.zeros((0, 0), np.int64)
+    ip, ind, dat = Vc.indptr, Vc.indices, Vc.data
+    parts = [ind[ip[r]:ip[r + 1]] for r in rows]
+    cols = np.unique(np.concatenate(parts)) if any(len(x) for x in parts) else np.zeros(0, np.int64)
+    M = np.zeros((len(rows), len(cols)), dtype=np.int64)
+    for i, r in enumerate(rows):
+        a, b = ip[r], ip[r + 1]
+        if b > a:
+            M[i, np.searchsorted(cols, ind[a:b])] = dat[a:b]
+    return cols.astype(np.int64), M
+
+
 def _val2(x: int, d: int) -> int:
     """2-adic valuation of x mod d (= log2 d for x == 0)."""
     x %= d
@@ -277,23 +355,28 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
     extra: optional (V_extra (m, n_detectors) mod d, O_extra (m,), P_extra (m,)) fixed error mechanisms (e.g. priors for
     errors injected into the circuit from outside, at unit location probability like every other mechanism); each is one
     specific Pauli, subject to the same exclude / drop rules."""
-    faults, per_loc, V, O = propagate_basis(mem)
+    faults, per_loc, V, O = propagate_basis_sparse(mem)        # V: CSR (faults x detectors); rows are read compactly
     if obs_before is not None:
         O = O * np.array([k < obs_before for k, _, _ in faults], dtype=np.int64)
-    Vx = V[:, exclude] if exclude is not None and len(exclude) else None
+    Vx = V[:, np.asarray(exclude, dtype=int)].tocsr() if exclude is not None and len(exclude) else None
     discarded = 0.0
     d = mem.d
     k = int(round(math.log2(d)))
     sel = np.nonzero(mem.det_sector == sector)[0]
-    Vs = V[:, sel]
-    bridge = ((V[:, np.asarray(drop, dtype=int)] != 0).any(axis=1) & (Vs != 0).any(axis=1)) if drop is not None and len(drop) else None
+    Vs = V[:, sel].tocsr()
+    Vs.sort_indices()
+    if Vx is not None:
+        Vx.sort_indices()
+    nz_s = np.diff(Vs.indptr) > 0                               # fault fires a sector detector
+    nz_x = np.diff(Vx.indptr) > 0 if Vx is not None else None    # fault fires a postselected detector
+    bridge = ((np.diff(V[:, np.asarray(drop, dtype=int)].tocsr().indptr) > 0) & nz_s) if drop is not None and len(drop) else None
     n_det = len(sel)
     edges, hyper, total, undet, conflicts = {}, 0.0, 0.0, 0.0, 0
 
-    def add(v, o, pr):
-        """v: detector vector (sector), o: observable coefficient.  Returns False if not graphlike."""
+    def add(dets, vals, o, pr):
+        """dets: ascending sector detector indices with nonzero values vals, o: observable coefficient.  Returns False
+        if not graphlike."""
         nonlocal undet
-        dets = np.nonzero(v)[0]
         if len(dets) == 0:
             if o % d:
                 undet += pr
@@ -302,10 +385,10 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
             return False
         if len(dets) == 1:
             a, b = int(dets[0]), -1
-            ca, cb = int(v[a]), 0
+            ca, cb = int(vals[0]), 0
         else:
             a, b = int(dets[0]), int(dets[1])
-            ca, cb = int(v[a]), int(v[b])
+            ca, cb = int(vals[0]), int(vals[1])
         lev = _val2(ca, d)
         if b != -1 and _val2(cb, d) != lev:
             return False
@@ -332,8 +415,8 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
         # d^m), each row weighted by the number of Paulis of the location that share them and survive the exclusion.
         if bridge is not None:
             ids = [i for i in ids if not bridge[i]]
-        R1 = [i for i in ids if Vs[i].any() or O[i] % d]
-        R2 = [i for i in ids if i not in R1 and Vx is not None and Vx[i].any()]
+        R1 = [i for i in ids if nz_s[i] or O[i] % d]
+        R2 = [i for i in ids if i not in R1 and Vx is not None and nz_x[i]]
         if not R1 and not R2:
             continue
         unit = 1.0 / (d ** m - 1)
@@ -342,10 +425,10 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
         mult = np.full(len(U), d ** (m - r1 - len(R2)), dtype=np.int64)
         if Vx is not None:
             # kept Paulis per R1 row: R2 values y with (u, y) . Vx == 0 on the excluded detectors
-            cx = np.nonzero(Vx[R1 + R2].any(axis=0))[0]
+            cx, Mx = _rows_compact(Vx, R1 + R2)
             Y = np.array(list(it.product(range(d), repeat=len(R2))), dtype=np.int64)
-            sx_u = U @ Vx[R1][:, cx] % d if r1 else np.zeros((1, len(cx)), np.int64)
-            sx_y = Y @ Vx[R2][:, cx] % d if R2 else np.zeros((1, len(cx)), np.int64)
+            sx_u = U @ Mx[:r1] % d if r1 else np.zeros((1, len(cx)), np.int64)
+            sx_y = Y @ Mx[r1:] % d if R2 else np.zeros((1, len(cx)), np.int64)
             ky = {}
             for row in sx_y:
                 ky[row.tobytes()] = ky.get(row.tobytes(), 0) + 1
@@ -353,32 +436,34 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
             mult = mult * kept
             n_kept = int(mult.sum())                                                  # includes the identity
             discarded += unit * (d ** m - n_kept)
-        cs = np.nonzero(Vs[R1].any(axis=0))[0] if r1 else np.zeros(0, np.int64)
-        Vsub = U @ Vs[R1][:, cs] % d if r1 else np.zeros((1, 0), np.int64)
+        cs, Ms = _rows_compact(Vs, R1) if r1 else (np.zeros(0, np.int64), None)
+        Vsub = U @ Ms % d if r1 else np.zeros((1, 0), np.int64)
         Ol = U @ O[R1] % d if r1 else np.zeros(1, np.int64)
         cnt = (Vsub != 0).sum(axis=1)
         for row in range(1, len(U)):
             if not mult[row]:
                 continue
             pr = unit * float(mult[row])
-            vrow = np.zeros(n_det, dtype=np.int64); vrow[cs] = Vsub[row]
+            nzr = np.nonzero(Vsub[row])[0]
             if cnt[row]:
-                key = tuple((int(cs[j]), int(Vsub[row, j])) for j in np.nonzero(Vsub[row])[0])
+                key = tuple((int(cs[j]), int(Vsub[row, j])) for j in nzr)
                 sd = singles.setdefault(key, {}); sd[int(Ol[row])] = sd.get(int(Ol[row]), 0.0) + pr
-            if cnt[row] <= 2 and add(vrow, Ol[row], pr):
+            if cnt[row] <= 2 and add(cs[nzr], Vsub[row, nzr], Ol[row], pr):
                 continue
-            # decompose into single-generator components
-            comps = [(U[row, i] * Vs[R1[i]] % d, U[row, i] * O[R1[i]] % d)
+            # decompose into single-generator components (vectors over the columns cs)
+            comps = [(U[row, i] * Ms[i] % d, U[row, i] * O[R1[i]] % d)
                      for i in range(r1) if U[row, i] % d]
-            if all(len(np.nonzero(v)[0]) <= 2 for v, _ in comps):
+            if all(np.count_nonzero(v) <= 2 for v, _ in comps):
                 for v, o in comps:
-                    add(v, o, pr)
+                    nzc = np.nonzero(v)[0]
+                    add(cs[nzc], v[nzc], o, pr)
             else:
                 for v, o in comps:
-                    if len(np.nonzero(v)[0]) <= 2:
-                        add(v, o, pr)
+                    nzc = np.nonzero(v)[0]
+                    if len(nzc) <= 2:
+                        add(cs[nzc], v[nzc], o, pr)
                     else:
-                        leftover.append((v, int(o), pr))
+                        leftover.append(({int(cs[j]): int(v[j]) for j in nzc}, int(o), pr))
     if extra is not None:
         for v_full, o, pr in zip(*extra):
             v_full = np.asarray(v_full, dtype=np.int64) % d
@@ -394,9 +479,9 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
             if len(nz):
                 key = tuple((int(j), int(vs[j])) for j in nz)
                 sd = singles.setdefault(key, {}); sd[int(o) % d] = sd.get(int(o) % d, 0.0) + float(pr)
-            if len(nz) <= 2 and add(vs, int(o) % d, float(pr)):
+            if len(nz) <= 2 and add(nz, vs[nz], int(o) % d, float(pr)):
                 continue
-            leftover.append((vs, int(o) % d, float(pr)))
+            leftover.append(({int(j): int(vs[j]) for j in nz}, int(o) % d, float(pr)))
     for e in edges.values():
         e["classes"].sort(key=lambda cl: -cl[1])
         e["pat"] = e["classes"][0][0]
@@ -416,8 +501,8 @@ def build_dem(mem: Memory, sector: str, exclude=None, obs_before: int | None = N
     def keep_hyper(v, o, pr, dets):
         key = tuple((j, int(v[j])) for j in dets)
         h = hyperedges.setdefault(key, [int(o), 0.0]); h[1] += pr
-    for v, o, pr in leftover:
-        dets = [int(x) for x in np.nonzero(v)[0]]
+    for v, o, pr in leftover:                      # v: {sector detector: nonzero value}
+        dets = sorted(v)
         if len(dets) > 4:
             hyper += pr; keep_hyper(v, o, pr, dets)
             continue
@@ -593,6 +678,7 @@ def boundary_potential(dem: DEM, lev: int):
 class PeelDecoder:
     def __init__(self, dem: DEM, p: float, gap: bool = False):
         import pymatching
+        self._args = (dem, p, gap)                    # pickling rebuilds the pymatching graphs from these (see __getstate__)
         self.d, self.n = dem.d, dem.n_det
         self.k = int(round(math.log2(self.d)))
         self.edges = dem.edges
@@ -630,8 +716,11 @@ class PeelDecoder:
                 for bn in (self.n, self.n + 1):          # make sure both boundary nodes exist
                     MG.add_edge(bn, self.n + 2, weight=2 * wmax + 1.0, merge_strategy="smallest-weight")
                 MG.add_boundary_edge(self.n + 2, weight=0.0)
-            G = coo_matrix((ws, (rows, cols)), shape=(B + 1, B + 1)).tocsr()
-            _, pred = dijkstra(G, directed=False, return_predecessors=True)
+            if gap:                                   # gap decodes walk the matcher's own edges: no shortest-path table
+                pred = None                           # (all-pairs predecessors are n^2 per level: ~200 MB at n = 7000)
+            else:
+                G = coo_matrix((ws, (rows, cols)), shape=(B + 1, B + 1)).tocsr()
+                _, pred = dijkstra(G, directed=False, return_predecessors=True)
             self.matchers.append(M); self.pred.append(pred); self.gap_matchers.append(MG)
         # w with w*c + q == 0 mod d (first solution)
         self.solve = {}
@@ -639,6 +728,16 @@ class PeelDecoder:
             for q in range(self.d):
                 sol = [w for w in range(self.d) if (w * cc + q) % self.d == 0]
                 self.solve[(cc, q)] = sol[0] if sol else None
+
+    def __getstate__(self):
+        # pymatching graphs do not pickle; keep the constructor arguments and rebuild on load (per-shot reweighting, as in
+        # corr_escape.CorrGap, restores the base weights after every decode, so the rebuilt graphs are the live ones)
+        return {"_args": self._args, "wmap_on": self.wmap is not None}
+
+    def __setstate__(self, st):
+        self.__init__(*st["_args"])
+        if st["wmap_on"]:
+            self.enable_edge_weights()
 
     def enable_edge_weights(self):
         """Gap decodes from decode_to_edges_array alone, the solution weights summed from self.wmap (kept in step by

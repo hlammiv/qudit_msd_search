@@ -82,10 +82,34 @@ class FrameSim:
         r = self.rng.integers(1, self.d ** k, size=size)
         return np.stack([(r // self.d ** j) % self.d for j in range(k)], axis=1)
 
-    def run(self, scale: float = 1.0, forced=None):
-        """forced: optional dict op_index -> [(shot_mask, qudits, pauli_array)], faults applied after op k."""
+    def _vec(self, k, op):
+        """Index arrays for a vectorized S / CSUM layer when every qudit occurs once in it (else None); cached per circuit."""
+        cache = self.c.__dict__.setdefault("_vec_cache", {})
+        if k in cache and cache[k][0] is op:
+            return cache[k][1]
+        out = None
+        if op[0] == "S":
+            qs = list(op[1])
+            if len(set(qs)) == len(qs):
+                out = (np.array(qs, dtype=np.int64), np.array(list(op[2]), dtype=np.int64))
+        else:
+            pairs = list(op[1])
+            flat = [q for pq in pairs for q in pq]
+            if len(set(flat)) == len(flat):
+                out = (np.array([pq[0] for pq in pairs], dtype=np.int64), np.array([pq[1] for pq in pairs], dtype=np.int64),
+                       np.array(list(op[2]), dtype=np.int64))
+        cache[k] = (op, out)
+        return out
+
+    def run(self, scale: float = 1.0, forced=None, start: int = 0):
+        """forced: optional dict op_index -> [(shot_mask, qudits, pauli_array)], faults applied after op k.
+        start: skip ops before this index.  Exact only when nothing before it can change the state, i.e. a noiseless
+        (scale 0), gauge-free run whose first forced fault is at op >= start (the fault-propagation runs)."""
         d, x, z = self.d, self.x, self.z
-        for k, op in enumerate(self.c.ops):
+        if start:
+            assert not self.gauge and scale == 0.0, "start > 0 needs a gauge-free noiseless run"
+            assert forced is None or min(forced) >= start, "a forced fault precedes start"
+        for k, op in enumerate(self.c.ops[start:], start):
             name = op[0]
             if name == "R":
                 q = op[1]; x[:, q] = 0
@@ -95,12 +119,23 @@ class FrameSim:
             elif name == "FD":
                 q = op[1]; x[:, q], z[:, q] = z[:, q].copy(), (-x[:, q]) % d
             elif name == "S":
-                for qq, a in zip(op[1], op[2]):
-                    z[:, qq] = (z[:, qq] + a * x[:, qq]) % d
+                vz = self._vec(k, op)
+                if vz is not None:                    # distinct qudits: one vectorized update (same result as the loop)
+                    qv, av = vz
+                    z[:, qv] = (z[:, qv] + av * x[:, qv]) % d
+                else:
+                    for qq, a in zip(op[1], op[2]):
+                        z[:, qq] = (z[:, qq] + a * x[:, qq]) % d
             elif name == "CSUM":
-                for (cq, tq), w in zip(op[1], op[2]):
-                    x[:, tq] = (x[:, tq] + w * x[:, cq]) % d
-                    z[:, cq] = (z[:, cq] - w * z[:, tq]) % d
+                vz = self._vec(k, op)
+                if vz is not None:                    # no qudit in two pairs of the layer: pairs commute, vectorize
+                    cv, tv, wv = vz
+                    x[:, tv] = (x[:, tv] + wv * x[:, cv]) % d
+                    z[:, cv] = (z[:, cv] - wv * z[:, tv]) % d
+                else:
+                    for (cq, tq), w in zip(op[1], op[2]):
+                        x[:, tq] = (x[:, tq] + w * x[:, cq]) % d
+                        z[:, cq] = (z[:, cq] - w * z[:, tq]) % d
             elif name == "M":
                 q, idx = op[1], op[2]
                 self.meas[:, idx] = x[:, q]
@@ -136,11 +171,22 @@ class FrameSim:
         return self
 
     def detector_values(self) -> np.ndarray:
-        D = np.zeros((self.shots, len(self.c.detectors)), dtype=np.int64)
-        for j, terms in enumerate(self.c.detectors):
-            for i, cf in terms:
-                D[:, j] += cf * self.meas[:, i]
-        return D % self.d
+        """Detector values mod d: one integer sparse product with the circuit's (measurement x detector) coefficient
+        matrix, cached on the circuit (same values as summing cf * meas over each detector's terms)."""
+        c = self.c
+        M = getattr(c, "_detmat", None)
+        if M is None or M.shape[1] != len(c.detectors) or M.shape[0] != c.n_meas:
+            from scipy.sparse import csc_matrix
+            rows, cols, vals = [], [], []
+            for j, terms in enumerate(c.detectors):
+                for i, cf in terms:
+                    rows.append(i); cols.append(j); vals.append(cf)
+            M = csc_matrix((np.array(vals, dtype=np.int64), (np.array(rows, dtype=np.int64), np.array(cols, dtype=np.int64))),
+                           shape=(c.n_meas, len(c.detectors)))      # duplicate (i, j) terms are summed, as the loop did
+            c._detmat = M
+        if not len(c.detectors):
+            return np.zeros((self.shots, 0), dtype=np.int64)
+        return np.asarray(self.meas @ M, dtype=np.int64) % self.d
 
 
 def add_tick_idle(circ: Circuit, p_idle: float, no_anchor=()) -> Circuit:

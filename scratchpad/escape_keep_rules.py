@@ -43,8 +43,11 @@ def run_slice(variant, basis, frames, n, p, seed):
             import corr_escape as CE
             ex, sel_o, dem_o, J, J2 = CE.cached_setup(D, basis, p, variant, PRIORS)
             _cache[(variant, basis)] = ex
-            _cache[(variant, basis, "corr", p)] = (CE.CorrGap(ex.dem, dem_o, J, p),
-                                                   CE.CorrGap(ex.dem_syn, dem_o, J2, p) if ex.gap_window in ("syndrome", "closed") else None, sel_o)
+            # EKR_MATCHER=fb: fusion-blossom per-shot weights (corr_fb.py, same matchings bar exact ties, ~1.9x faster)
+            Gap = __import__("corr_fb").CorrGapFB if os.environ.get("EKR_MATCHER") == "fb" else CE.CorrGap
+            c1 = Gap(ex.dem, dem_o, J, p)
+            c2 = Gap(ex.dem_syn, dem_o, J2, p, other=c1.other) if ex.gap_window in ("syndrome", "closed") else None
+            _cache[(variant, basis, "corr", p)] = (c1, c2, sel_o)
         else:
             pri = None
             if PRIORS:

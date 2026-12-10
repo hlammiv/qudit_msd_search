@@ -16,7 +16,7 @@ import time
 import numpy as np
 
 from primepower_msd import surface_zd as SZ
-from primepower_msd.surface_zd import P_BUILD, Experiment, PeelDecoder, build_dem, propagate_basis
+from primepower_msd.surface_zd import P_BUILD, Experiment, PeelDecoder, build_dem, propagate_basis_sparse
 from primepower_msd.zdsim import FrameSim
 import corr_escape as CE
 
@@ -26,7 +26,7 @@ def setup(D, d, basis, tick):
     other = "Z" if ex.sector == "X" else "X"
     sel_o = np.nonzero(ex.mem.det_sector == other)[0]
     dem_o = build_dem(ex.mem, other)
-    prop = propagate_basis(ex.mem)
+    prop = propagate_basis_sparse(ex.mem)
     J = CE.joint_table(ex.mem, ex.sel, sel_o, None, ex.dem.edges, dem_o.edges, prop=prop)
     return ex, sel_o, dem_o, J
 

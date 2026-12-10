@@ -1,0 +1,7 @@
+# Python >= 3.10.  Tested with: numpy 2.2.6 / 1.26, scipy 1.16, pymatching 2.3.1, joblib 1.5
+numpy>=1.26
+scipy>=1.11
+pymatching==2.3.1      # pinned: the decoders' matchings (and so the counts) are those of this version
+joblib>=1.3
+# optional, for --matcher fb (faster correlated decodes in the escape; same results bar exact ties)
+# fusion-blossom==0.2.13

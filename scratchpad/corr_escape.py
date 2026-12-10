@@ -26,7 +26,8 @@ import numpy as np
 from primepower_msd import surface_zd as SZ
 from primepower_msd.graft_run import VARIANTS
 from primepower_msd.graft_zd import Escape, build_dem_masked
-from primepower_msd.surface_zd import PeelDecoder, _val2, propagate_basis
+from primepower_msd.surface_zd import PeelDecoder, _rows_compact, _val2, propagate_basis_sparse
+from scipy.sparse import csr_matrix, issparse
 from primepower_msd.zdsim import FrameSim
 from primepower_msd.surface_zd import P_BUILD
 
@@ -45,41 +46,61 @@ def _edge_key(vrow, d):
     return key, lev
 
 
+def _edge_key_sparse(cols, vals, d):
+    """_edge_key of the vector with nonzero values vals at ascending positions cols."""
+    nz = np.nonzero(vals)[0]
+    if len(nz) == 0:
+        return "empty"
+    if len(nz) > 2:
+        return None
+    lev = _val2(int(vals[nz[0]]), d)
+    if len(nz) == 2 and _val2(int(vals[nz[1]]), d) != lev:
+        return None
+    key = (int(cols[nz[0]]), -1) if len(nz) == 1 else (int(cols[nz[0]]), int(cols[nz[1]]))
+    return key, lev
+
+
 def joint_table(mem, sel_main, sel_other, exclude, main_edges, other_edges, drop=None, prop=None):
-    """J[(main key, lev)] -> {other key: joint probability at unit location probability}."""
+    """J[(main key, lev)] -> {other key: joint probability at unit location probability}.  prop: propagate_basis or
+    propagate_basis_sparse output (V dense or CSR); the fault rows are read compactly (same table either way)."""
     d = mem.d
-    faults, per_loc, V, O = prop if prop is not None else propagate_basis(mem)
+    faults, per_loc, V, O = prop if prop is not None else propagate_basis_sparse(mem)
+    if not issparse(V):
+        V = csr_matrix(np.asarray(V))
+    V = V.tocsr()
     sel_main = np.asarray(sel_main); sel_other = np.asarray(sel_other)
     exclude = np.asarray(exclude, dtype=int) if exclude is not None else np.zeros(0, int)
+    Vsm = V[:, sel_main].tocsr(); Vso = V[:, sel_other].tocsr()
+    Vsx = V[:, exclude].tocsr() if len(exclude) else None
+    for M_ in (Vsm, Vso) + ((Vsx,) if Vsx is not None else ()):
+        M_.eliminate_zeros(); M_.sort_indices()
     bridge = None
     if drop is not None and len(drop):
-        Vs = V[:, sel_main]
-        bridge = (V[:, np.asarray(drop, dtype=int)] != 0).any(axis=1) & (Vs != 0).any(axis=1)
+        Vd = V[:, np.asarray(drop, dtype=int)].tocsr(); Vd.eliminate_zeros()
+        bridge = (np.diff(Vd.indptr) > 0) & (np.diff(Vsm.indptr) > 0)
     J = {}
     for kind, ids in per_loc:
         m = len(ids)
         ids = np.array(ids)
-        Vm = V[ids][:, sel_main].astype(np.int64)
+        cm, Vm = _rows_compact(Vsm, ids)
         if bridge is not None:
             Vm = Vm * (~bridge[ids])[:, None]
-        Vo = V[ids][:, sel_other].astype(np.int64)
+            live = Vm.any(axis=0)
+            cm, Vm = cm[live], Vm[:, live]
+        co, Vo = _rows_compact(Vso, ids)
         if not Vm.any() or not Vo.any():
             continue
-        Vx = V[ids][:, exclude].astype(np.int64) if len(exclude) else None
-        cm = np.nonzero(Vm.any(axis=0))[0]; co = np.nonzero(Vo.any(axis=0))[0]
         U = np.array(list(it.product(range(d), repeat=m)), dtype=np.int64)[1:]
-        Sm = U @ Vm[:, cm] % d; So = U @ Vo[:, co] % d
+        Sm = U @ Vm % d; So = U @ Vo % d
         ok = np.ones(len(U), bool)
-        if Vx is not None:
-            cx = np.nonzero(Vx.any(axis=0))[0]
+        if Vsx is not None:
+            cx, Vx = _rows_compact(Vsx, ids)
             if len(cx):
-                ok = ~((U @ Vx[:, cx] % d) != 0).any(axis=1)
+                ok = ~((U @ Vx % d) != 0).any(axis=1)
         both = ok & (Sm != 0).any(axis=1) & (So != 0).any(axis=1)
         unit = 1.0 / (d ** m - 1)
         for r in np.nonzero(both)[0]:
-            vm = np.zeros(len(sel_main), np.int64); vm[cm] = Sm[r]
-            vo = np.zeros(len(sel_other), np.int64); vo[co] = So[r]
-            km = _edge_key(vm, d); ko = _edge_key(vo, d)
+            km = _edge_key_sparse(cm, Sm[r], d); ko = _edge_key_sparse(co, So[r], d)
             if km in (None, "empty") or ko in (None, "empty"):
                 continue
             if km[0] not in main_edges or ko[0] not in other_edges:
@@ -111,10 +132,10 @@ def joint_extra(J, extra, d, sel_main, sel_other, exclude, main_edges, other_edg
 class CorrGap:
     """Gap peel decoder of `dem_main` reweighted by the other sector's decoded edges."""
 
-    def __init__(self, dem_main, dem_other, J, p, cap=0.45):
+    def __init__(self, dem_main, dem_other, J, p, cap=0.45, other=None):
         self.base = PeelDecoder(dem_main, p, gap=True)
         self.base.enable_edge_weights()
-        self.other = PeelDecoder(dem_other, p)
+        self.other = other if other is not None else PeelDecoder(dem_other, p)     # share one other-sector decoder
         self.p, self.cap, self.n = p, cap, dem_main.n_det
         self.labels = [SZ.boundary_potential(dem_main, lev)[1] for lev in range(self.base.k)]
         self.edges = dem_main.edges
@@ -176,7 +197,7 @@ def setup(d, basis, p, variant="one+gap-tick1-closed", priors=None):
     other = "Z" if ex.sector == "X" else "X"
     sel_o = np.nonzero(ex.mem.det_sector == other)[0]
     dem_o = build_dem_masked(ex.mem, other, ex.mask, extra=extra)
-    prop = propagate_basis(ex.mem)
+    prop = propagate_basis_sparse(ex.mem)
     J = joint_table(ex.mem, ex.sel, sel_o, ex.mask, ex.dem.edges, dem_o.edges, prop=prop)
     fin = np.array([i for i, t in enumerate(ex.mem.det_tags) if t.startswith("final")], dtype=int)
     J2 = joint_table(ex.mem, ex.sel_syn, sel_o, ex.mask, ex.dem_syn.edges, dem_o.edges, drop=fin, prop=prop)
