@@ -1,0 +1,46 @@
+{
+ "code": "[[267467,12374,138]]_23",
+ "threshold_rigorous": 0.0015118947379235217,
+ "rows": [
+  {
+   "eps0": 0.001,
+   "target": 1e-30,
+   "base": 10.374970782722786,
+   "with_upper": 10.374970782722786,
+   "with_lower": 10.374970782722786,
+   "saving_proved": 1.0,
+   "saving_optimistic": 1.0,
+   "uses_proved": false,
+   "protocol_proved": [
+    "[[17,6,3]]_23 RS",
+    "[[18,5,4]]_23 RS"
+   ],
+   "eps_chain_proved": [
+    0.001,
+    1.4134571111436353e-09,
+    1.1470541606063659e-36
+   ],
+   "reaches_target_check": true
+  },
+  {
+   "eps0": 0.001,
+   "target": 1e-60,
+   "base": 17.410743696886176,
+   "with_upper": 17.410743696886176,
+   "with_lower": 17.410743696886176,
+   "saving_proved": 1.0,
+   "saving_optimistic": 1.0,
+   "uses_proved": false,
+   "protocol_proved": [
+    "[[18,5,4]]_23 RS",
+    "[[19,4,5]]_23 RS"
+   ],
+   "eps_chain_proved": [
+    0.001,
+    2.891934346670291e-13,
+    1.0040525564112134e-64
+   ],
+   "reaches_target_check": true
+  }
+ ]
+}
