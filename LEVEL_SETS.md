@@ -169,3 +169,16 @@ the small-code baseline at that prime is.
 3. Cost: with d ≥ 22 and (1−ε)ⁿ acceptance, the rigorous curve of `qmsd/rigorous_curve.py` applies
    with the weight-22 term bounded by Singleton as well (no census needed) — compute the proved
    protocol saving at p = 11.
+
+## Sharper lower bounds at p = 13 and 19 (2026-12-09, `scratchpad/levelset_distance/`)
+
+The lemma uses only the checks g·h. Writing v = g·e, a logical e needs v ∈ D = RM(t0+4, 4), v = 0 on O, and
+Σ v ψ_c = 0 for the other checks c of G0 (ψ_c = c/g). The low-weight words of D are classified (Delsarte–Goethals–
+MacWilliams / Leducq 2012 for the minimum, Rolland 2010 for the second weight, Leducq 2013 for second-weight words):
+- p = 13: weights < 25 are one line (13) or two lines (24). `lines13.py` scans all 5.2M lines and excludes every word
+  supported on ≤ 2 lines against 24 exact checks of G0 (`g0_checks.py`): **25 ≤ d ≤ 33**, γ ≤ 0.760, rigorous threshold 0.194 %.
+- p = 19: weights < 72 are three parallel lines in a plane (57). `planar57_19.py` (19 min) excludes them all:
+  **72 ≤ d ≤ 96**, γ ≤ 0.670, rigorous threshold 0.156 %.
+Controls (`controls.py`): the stored weight-33 witness passes all 24 checks, a perturbed copy fails.
+Open: d = 33 at p = 13 needs "every dual word of weight ≤ 32 lies on two lines" (sharp: three concurrent lines give 33);
+see `scratchpad/levelset_distance/NOTES.md`.

@@ -535,7 +535,7 @@ def _census_weight7_3x4(H, H1, p, powers, lcodes, lsupp, lcoef, i_lo, i_hi):
     return fails, found
 
 
-def count_weight7_per_output(G0, H1, p, block=16, log=None, method="index"):
+def count_weight7_per_output(G0, H1, p, block=16, log=None, method="index", start=0, state=None, save=None):
     """Per-output census of the weight-7 vectors of ker(G0) by the 3+4 split (left table
     C(n,3)(p-1)^2 entries; right stream C(n,4)(p-1)^4 probes, processed in blocks of ``block``
     leading columns with an optional ``log(lo, hi, seconds)`` callback): (L_7, n_classes,
@@ -552,7 +552,9 @@ def count_weight7_per_output(G0, H1, p, block=16, log=None, method="index"):
         bstart, shift = _left_index(lcodes)
     fails = np.zeros((n, H1.shape[0]), dtype=np.int64)
     found = np.zeros(n, dtype=np.int64)
-    for lo in range(0, n, block):
+    if state is not None:                     # resume: (fails, found) saved after the blocks before ``start``
+        fails[:] = state[0]; found[:] = state[1]
+    for lo in range(int(start), n, block):
         t0 = _time.time()
         if fast:
             f, g = _census_weight7_idx(H, H1, p, powers, lcodes, lsupp, lcoef, bstart, shift,
@@ -563,6 +565,8 @@ def count_weight7_per_output(G0, H1, p, block=16, log=None, method="index"):
         found += g
         if log is not None:
             log(lo, min(lo + block, n), _time.time() - t0, int(found.sum()))
+        if save is not None:                  # checkpoint callback: save(next_start, fails, found)
+            save(min(lo + block, n), fails, found)
     total = int(found.sum())
     per_output = fails.sum(axis=0)
     assert total % 35 == 0 and (per_output % 35 == 0).all(), \

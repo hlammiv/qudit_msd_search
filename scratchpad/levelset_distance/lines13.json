@@ -1,0 +1,14 @@
+{
+ "p": 13,
+ "J": 24,
+ "lines": 5228860,
+ "lines_missing_O_nonzero_A": 1787349,
+ "lines_one_O_point": 1947962,
+ "single_line_survivors": [],
+ "pair_const_hash_collisions": 0,
+ "pair_through_O_collisions": 0,
+ "parallel_linear_survivors": [],
+ "seconds": 34,
+ "pair_const_examples": [],
+ "pair_O_examples": []
+}

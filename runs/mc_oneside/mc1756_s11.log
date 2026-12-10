@@ -1,0 +1,9 @@
+5e+06 shots: accepted 16 (nonzero 0), failed blocks 0 [143s]
+1e+07 shots: accepted 35 (nonzero 0), failed blocks 0 [290s]
+1.5e+07 shots: accepted 63 (nonzero 0), failed blocks 0 [454s]
+2e+07 shots: accepted 89 (nonzero 0), failed blocks 0 [633s]
+2.5e+07 shots: accepted 112 (nonzero 0), failed blocks 0 [803s]
+3e+07 shots: accepted 129 (nonzero 0), failed blocks 0 [975s]
+3.5e+07 shots: accepted 148 (nonzero 0), failed blocks 0 [1147s]
+4e+07 shots: accepted 173 (nonzero 0), failed blocks 0 [1320s]
+RESULT {'code': '1756', 'n': 1756, 'k': 260, 'eps': 0.007, 'shots': 40000000, 'accepted': 173, 'accepted_nonzero_error': 0, 'failed_blocks': 0, 'failed_outputs': 0, 'eps_out_95_upper_zero_fail': 0.017341040462427744, 'purifies_at_95': False, 'seed': 11}

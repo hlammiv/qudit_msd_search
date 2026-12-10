@@ -1,0 +1,14 @@
+{
+ "code": "1756",
+ "n": 1756,
+ "k": 260,
+ "eps": 0.007,
+ "shots": 40000000,
+ "accepted": 195,
+ "accepted_nonzero_error": 0,
+ "failed_blocks": 0,
+ "failed_outputs": 0,
+ "eps_out_95_upper_zero_fail": 0.015384615384615385,
+ "purifies_at_95": false,
+ "seed": 13
+}
