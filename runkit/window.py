@@ -110,10 +110,14 @@ def cmd_run(args):
     T = all_chunks(args.host_D, args.csum_D)
     i, m = C.parse_shard(args.shard)
     done = done_set([args.out_file], args.b)
-    mine = [t for j, t in enumerate(T) if j % m == i and t[:5] not in done]
+    pick = set(C.parse_range(args.chunks, len(T)))
+    mine = [t for j, t in enumerate(T) if j in pick and j % m == i and t[:5] not in done]
     mine.sort(key=lambda t: (t[0], t[1], t[2], t[3]))  # same setup back to back
     if args.max_chunks:
         mine = mine[:args.max_chunks]
+    if args.dry_run:
+        print(f"{len(T)} chunks in the plan; shard {i}/{m} would run {len(mine)}:", ", ".join(str(t[:5]) for t in mine[:6]), "...")
+        return
     print(f"{len(T)} chunks in the plan; shard {i}/{m}: {len(mine)} to run ({len(done)} done); b = {args.b}", flush=True)
     for kind, D, b in sorted({(t[0], t[1], t[2]) for t in mine}):     # setups once, before the workers
         if not os.path.exists(setup_path(kind, D, b)):
@@ -184,6 +188,8 @@ def main():
     ap.add_argument("--pause-below-gb", type=float, default=0)
     ap.add_argument("--shard")
     ap.add_argument("--max-chunks", type=int, default=0)
+    ap.add_argument("--chunks", help="plan indices to consider, e.g. 0-3 or 5,9 (see ticket.py)")
+    ap.add_argument("--dry-run", action="store_true", help="run: list what this shard would do, run nothing")
     ap.add_argument("--write-ref", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("files", nargs="*")
     args = ap.parse_args()

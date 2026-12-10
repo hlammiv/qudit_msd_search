@@ -25,6 +25,7 @@ TICK, d, CHK = 1.0, 4, 10_000
 # lower, so 10 chunks at 3e-3 and 3 at 4e-3 give ~20-50 failures per basis.  csum=False (two-patch memory over the same
 # rounds) is the reference the CSUM/memory ratio needs; it is the second tier (run after the csum=True chunks).
 PLAN = {15: [(3e-3, 10), (4e-3, 3)]}
+# measured here (2026-12-10): D = 15 model build 53 CPU-min and 1.45 GB per basis (40 MB pickle)
 CACHE = os.path.join(C.KIT, "cache")
 # selftest: D = 5, csum, 2 000 shots, seed 2000 -> (fails_base, fails_corr), from the reference code (2026-12-10)
 SELFTEST = [(5, "X", 3e-3, (146, 74)), (5, "X", 2e-3, (51, 14))]
@@ -114,16 +115,24 @@ def cmd_run(args):
     T = all_chunks(args.D, args.with_memory)
     i, m = C.parse_shard(args.shard)
     done = done_set([args.out_file] + (args.also_done or []))
-    mine = [t for j, t in enumerate(T) if j % m == i and t not in done]
+    pick = set(C.parse_range(args.chunks, len(T)))
+    mine = [t for j, t in enumerate(T) if j in pick and j % m == i and t not in done]
     if args.max_chunks:
         mine = mine[:args.max_chunks]
+    if args.dry_run:
+        print(f"{len(T)} chunks in the plan; shard {i}/{m} would run {len(mine)}:", ", ".join(str(t[:5]) for t in mine[:6]), "...")
+        return
     print(f"{len(T)} chunks in the plan; shard {i}/{m}: {len(mine)} to run ({len(done)} done)", flush=True)
     groups = {}
     for D, b, cs, p, seed in mine:                    # a worker keeps its decoders across the seeds of one group
         groups.setdefault((D, b, cs, p), []).append(seed)
-    tasks = []
-    for (D, b, cs, p), seeds in groups.items():
-        tasks += [(D, b, cs, p, seeds[j:j + 2], args.out_file, args.matcher, args.pause_below_gb) for j in range(0, len(seeds), 2)]
+    missing = sorted({(D, b, cs) for D, b, cs, _ in groups if not os.path.exists(model_path(D, b, cs))})
+    if missing:                                       # once, before the workers (each D = 15 model: ~50 CPU-min, 1.5 GB)
+        print("building models", missing, flush=True)
+        C.pool_map(build_model, missing, min(len(missing), args.workers), args.mem_gb,
+                   on_result=lambda t, r: print("model", r[:4], "cpu s", r[4], "peak GB", r[5], flush=True))
+    tasks = [(D, b, cs, p, [seed], args.out_file, args.matcher, args.pause_below_gb)
+             for (D, b, cs, p), seeds in groups.items() for seed in seeds]
     prog = C.Progress(len(mine), "csum")
 
     def report(t, recs):
@@ -205,6 +214,8 @@ def main():
     ap.add_argument("--pause-below-gb", type=float, default=0)
     ap.add_argument("--shard", help="i/m: take chunks with index %% m == i")
     ap.add_argument("--max-chunks", type=int, default=0)
+    ap.add_argument("--chunks", help="plan indices to consider, e.g. 0-3 or 5,9 (see ticket.py)")
+    ap.add_argument("--dry-run", action="store_true", help="run: list what this shard would do, run nothing")
     ap.add_argument("--matcher", choices=["pymatching", "fb"], default="pymatching")
     ap.add_argument("--json", help="merge: also write the deduplicated lines here")
     ap.add_argument("files", nargs="*")
