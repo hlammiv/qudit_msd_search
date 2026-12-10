@@ -1,6 +1,6 @@
 {
-  "A_d": null,
-  "Ad_evidence": "Not computed",
+  "A_d": 133830,
+  "Ad_evidence": "Exact weight-6 census (7435 supports, all logical, L_6 = 15064.3 per output; proven threshold 3.607%); w6_bucket circuit search, runs/paper_repro/corr_bias/w6_296/bias296.json",
   "artifact_id": "imported-p19-n296-k65-211e1fbb4b1a",
   "certificate": {
     "date": "2026-10-28",

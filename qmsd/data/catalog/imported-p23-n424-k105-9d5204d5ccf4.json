@@ -1,6 +1,6 @@
 {
-  "A_d": null,
-  "Ad_evidence": "Not computed",
+  "A_d": 151008,
+  "Ad_evidence": "Exact weight-6 census (6864 supports, L_6 = 14381.7 per output; proven threshold 2.697%); w6_bucket circuit search, runs/certify/w6_census_424_23.json",
   "artifact_id": "imported-p23-n424-k105-9d5204d5ccf4",
   "certificate": {
     "date": "2026-10-28",
