@@ -33,13 +33,14 @@ expectation of ~1); their own weight-7 censuses (~33 h each) would make that exa
 
 ## Construction
 
-Charge picture of arXiv:2610.29457 §4: a polynomial g of degree ≤ m(p−1)−1−3r gives a
-weighted triorthogonal space RM(r, m) on X = supp g with charges μ = g(x). At p = 7, m = 4,
+Our construction, generalizing the charged points of Prakash–Ramya (arXiv:2610.29457, doubling;
+that paper does not use a polynomial g or the degree condition): a polynomial g of degree
+≤ m(p−1)−1−3r gives a weighted triorthogonal space RM(r, m) on X = supp g with charges μ = g(x). At p = 7, m = 4,
 r = 7 the budget is degree 2. We take the sphere g = x₁²+x₂²+x₃²+x₄²: |X| = 2016, rank 326.
 Outputs must sit at points whose charge is in one cube class; we use the class g ∈ {1, 6}
 (672 points) and k random points of it as the puncture set S. Inputs at non-cube charges
-consume U^μ magic states, counted as one raw state each (the convention of
-arXiv:2610.29457 for its own [[20,1,4]]₇). `qmsd/weighted.py` builds (G0, H1, μ); explicit
+consume U^μ magic states, counted as one raw state each (as for the inputs with
+nontrivial coefficients in arXiv:2610.29457, e.g. its [[20,1,4]]₇). `qmsd/weighted.py` builds (G0, H1, μ); explicit
 weighted triorthogonality of the m = 4 support was checked (all triple, pair and single sums
 vanish).
 

@@ -5,11 +5,13 @@ failures.  With N accepted blocks and no failure, eps_out < 3/N at 95% confidenc
 Checkpointed: OUT.ckpt.json holds the running totals and the RNG state, and a rerun resumes.
 Matrices: runs/certify/mc_mats_{LABEL}.npz, written from qmsd.weighted.weighted_code for the draws
 runs/weighted/p7_m4_sphere_1756_260_cols.json (1756) and runs/certify/p7_k270_seed407.json (1746).
-usage: mc_sparse_oneside.py LABEL EPS SHOTS OUT.json [SEED]   LABEL in {1756, 1746}"""
+usage: mc_sparse_oneside.py LABEL EPS SHOTS OUT.json [SEED]   LABEL in {1756, 1746} or an m=2 code built by
+mc_m2_mats.py (424_23, 666_29, 766_31; the npz then carries p)."""
 import sys, os, json, time, numpy as np
 lab, eps, shots, out = sys.argv[1], float(sys.argv[2]), int(float(sys.argv[3])), sys.argv[4]
-seed = int(sys.argv[5]) if len(sys.argv) > 5 else 1; p = 7
-z = np.load(f"runs/certify/mc_mats_{lab}.npz"); G0, H1 = z["G0"], z["H1"]    # built by weighted_code (see docstring)
+seed = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+z = np.load(f"runs/certify/mc_mats_{lab}.npz"); G0, H1 = z["G0"], z["H1"]
+p = int(z["p"]) if "p" in z.files else 7    # built by weighted_code (see docstring)
 G0 = np.asarray(G0, dtype=np.int64) % p; H1 = np.asarray(H1, dtype=np.int64) % p
 r, n = G0.shape; k = H1.shape[0]
 ck = out + ".ckpt.json"
