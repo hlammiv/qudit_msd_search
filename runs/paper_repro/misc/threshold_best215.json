@@ -1,0 +1,5 @@
+{"code": "[[215,28,5]]_3", "set": "runs/paper_repro/misc/best_215_28_5.json (A_5 = 720)",
+ "engine": "dwq_coset exact coset enumeration (q=3, K=23, L=28, t=4, 81 blocks), lenore 2026-12-10",
+ "L_d": "1865/14", "c_eps": 4.162946428571429, "threshold_eps": 0.10385984504411616, "P_acc_eps_0.01": 0.11523033901473273,
+ "reference": {"source": "qmsd/data/performance/paper-table3-p3-m5-n215-k28.json", "L_d": 218, "c_eps": 6.8125, "threshold_eps": 0.1038506857945086},
+ "gain_in_c": 1.6364611260053619}

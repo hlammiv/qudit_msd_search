@@ -83,7 +83,7 @@ for p, n, g in ours_ls:
                 fontsize=6, color=PURPLE, ha="center", zorder=6)
 ax.plot(*L(ours_small), "s", ms=3.6, mfc="none", mec=BLUE, mew=0.8)
 ax.text(120, 1.165, "$p=11,13$", fontsize=6, color=BLUE, ha="center", zorder=6)
-ax.plot(*L(ours_p7), "o", ms=4.8, mfc=RED, mec="white", mew=0.5, label="This work, weighted RM ($p=7$)", zorder=5)
+ax.plot(*L(ours_p7), "o", ms=4.8, mfc=RED, mec="white", mew=0.5, label="This work, exponent-weighted RM ($p=7$)", zorder=5)
 def along(pts, text, shift, color, **kw):
     """Write text parallel to the least-squares trend of pts (log n, gamma), shifted by `shift` points normal to it."""
     fig.canvas.draw()
