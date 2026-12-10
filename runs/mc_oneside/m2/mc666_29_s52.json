@@ -1,0 +1,14 @@
+{
+ "code": "666_29",
+ "n": 666,
+ "k": 175,
+ "eps": 0.025,
+ "shots": 1650000000,
+ "accepted": 81,
+ "accepted_nonzero_error": 0,
+ "failed_blocks": 0,
+ "failed_outputs": 0,
+ "eps_out_95_upper_zero_fail": 0.037037037037037035,
+ "purifies_at_95": false,
+ "seed": 52
+}

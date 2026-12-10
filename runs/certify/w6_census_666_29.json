@@ -1,0 +1,14 @@
+{
+ "code": "666_29",
+ "p": 29,
+ "n": 666,
+ "k": 175,
+ "buckets_done": 871,
+ "buckets": 871,
+ "complete": true,
+ "weight6_supports": 10010,
+ "A_6": 280280,
+ "L_6_per_output": 22422.4,
+ "threshold_census": 0.018499111720664124,
+ "threshold_census_free": 0.018473809255951264
+}

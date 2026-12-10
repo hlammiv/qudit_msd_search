@@ -1,0 +1,1 @@
+{'mean_q': 0.00012323291784762516, 'frac_classes_contributing': 0.30275229357798167, 'five_output_classes_contributing': 24, 'five_output_classes': 100, 'heavy_share_of_mean_q': 0.4620078286898457, 'mean_acc_frac': 0.0277198303727119, 'fail_given_acc': 0.004445659161353987}

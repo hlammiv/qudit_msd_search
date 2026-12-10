@@ -1,0 +1,14 @@
+{
+ "code": "424_23",
+ "p": 23,
+ "n": 424,
+ "k": 105,
+ "buckets_done": 553,
+ "buckets": 553,
+ "complete": true,
+ "weight6_supports": 6864,
+ "A_6": 151008,
+ "L_6_per_output": 14381.714285714286,
+ "threshold_census": 0.026967398084039036,
+ "threshold_census_free": 0.026908240869447164
+}

@@ -1,0 +1,47 @@
+{
+ "recipe_reproduces_seed407_npz": true,
+ "differs_from_seed407": true,
+ "G0": [
+  56,
+  1746
+ ],
+ "H1": [
+  270,
+  1746
+ ],
+ "rank_G0": 56,
+ "rank_G0_H1": 326,
+ "plain_G0_H1T_zero": false,
+ "weighted_G0_diag(coef)_H1T_zero": true,
+ "plain_G0_G0T_zero": false,
+ "stern7_classes": 46,
+ "stern7_all_accepted": true,
+ "stern7_all_fail_recorded_outputs": true,
+ "stern7_examples": [
+  [
+   true,
+   223,
+   223
+  ],
+  [
+   true,
+   234,
+   234
+  ],
+  [
+   true,
+   21,
+   21
+  ],
+  [
+   true,
+   21,
+   21
+  ],
+  [
+   true,
+   21,
+   21
+  ]
+ ]
+}

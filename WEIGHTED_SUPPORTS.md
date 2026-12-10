@@ -733,7 +733,7 @@ small-code library:
 **Open:**
 1. A proof of part (ii) for every Y: every weight-8 word of RM(11,3) off Y lies on two lines. This is no longer needed per code,
    since the exact census settles each one, and it fails for grown Y (the 7 planar words of [[592,94,8]]).
-2. Optimised Y. Greedy growth with swap moves stops at |Y| = 47 in all 1,200 restarts. |Y| = 50 would give [[586,100,8]]₇, γ 0.851,
+2. Optimised Y. Greedy growth with swap moves stops at |Y| = 47 in all 1,200 restarts. |Y| = 50 would give [[586,100,8]]₇, γ 0.850,
    and would probably need a structured construction.
 
 ## Do weighted supports reopen p = 3, 11, 13? (2026-10-28, exploratory)

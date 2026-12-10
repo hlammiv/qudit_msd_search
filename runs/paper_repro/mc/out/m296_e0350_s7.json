@@ -1,0 +1,14 @@
+{
+ "code": "296_19",
+ "n": 296,
+ "k": 65,
+ "eps": 0.035,
+ "shots": 100000000,
+ "accepted": 2522,
+ "accepted_nonzero_error": 0,
+ "failed_blocks": 0,
+ "failed_outputs": 0,
+ "eps_out_95_upper_zero_fail": 0.0011895321173671688,
+ "purifies_at_95": true,
+ "seed": 7
+}

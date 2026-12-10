@@ -1,0 +1,9 @@
+batch 20/160 accepted 245384 (44s)
+batch 40/160 accepted 491695 (68s)
+batch 60/160 accepted 736449 (107s)
+batch 80/160 accepted 981555 (131s)
+batch 100/160 accepted 1227266 (152s)
+batch 120/160 accepted 1472198 (178s)
+batch 140/160 accepted 1717531 (189s)
+batch 160/160 accepted 1962667 (203s)
+accepted 1962667 failing blocks 64 mean wrong 8.90625 exactly5 46

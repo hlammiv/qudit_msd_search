@@ -1,0 +1,72 @@
+{
+ "imported-p7-n44-k5-1c67ab44c96c": {
+  "accepted_w4_classes": 1973,
+  "logical_w4_classes": 1973,
+  "sec": 3.5
+ },
+ "imported-p7-n44-k5-3b255d78c063": {
+  "accepted_w4_classes": 1989,
+  "logical_w4_classes": 1989,
+  "sec": 0.1
+ },
+ "imported-p7-n44-k5-56dada93c09d": {
+  "accepted_w4_classes": 1989,
+  "logical_w4_classes": 1989,
+  "sec": 0.4
+ },
+ "imported-p7-n44-k5-5b4d25939088": {
+  "accepted_w4_classes": 1989,
+  "logical_w4_classes": 1989,
+  "sec": 0.4
+ },
+ "imported-p7-n44-k5-7ae5b5e683eb": {
+  "accepted_w4_classes": 1928,
+  "logical_w4_classes": 1928,
+  "sec": 0.3
+ },
+ "imported-p7-n44-k5-958ccac8fea8": {
+  "accepted_w4_classes": 1978,
+  "logical_w4_classes": 1978,
+  "sec": 0.4
+ },
+ "imported-p7-n44-k5-9b4dda63f903": {
+  "accepted_w4_classes": 2025,
+  "logical_w4_classes": 2025,
+  "sec": 3.1
+ },
+ "imported-p7-n44-k5-a601b76835be": {
+  "accepted_w4_classes": 1923,
+  "logical_w4_classes": 1923,
+  "sec": 0.1
+ },
+ "imported-p7-n44-k5-da8a520be5e9": {
+  "accepted_w4_classes": 1973,
+  "logical_w4_classes": 1973,
+  "sec": 0.1
+ },
+ "imported-p7-n44-k5-db8d7e6e083f": {
+  "accepted_w4_classes": 1923,
+  "logical_w4_classes": 1923,
+  "sec": 0.1
+ },
+ "codes_with_1973": [
+  "imported-p7-n44-k5-1c67ab44c96c",
+  "imported-p7-n44-k5-da8a520be5e9"
+ ],
+ "brute_full_w4_matches": true,
+ "pm1_w3": {
+  "mitm": 10,
+  "brute": 10,
+  "equal": true
+ },
+ "pm1_w4": {
+  "mitm": 93,
+  "brute": 93,
+  "equal": true
+ },
+ "pm1_w5": {
+  "mitm": 1271,
+  "brute": 1271,
+  "equal": true
+ }
+}

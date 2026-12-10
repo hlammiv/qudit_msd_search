@@ -1,0 +1,5 @@
+resuming at 1.66e+07 shots
+2e+07 shots: accepted 85 (nonzero 0), failed blocks 0 [53s]
+2.5e+07 shots: accepted 107 (nonzero 0), failed blocks 0 [124s]
+3e+07 shots: accepted 140 (nonzero 0), failed blocks 0 [191s]
+RESULT {'code': '1746', 'n': 1746, 'k': 270, 'eps': 0.007, 'shots': 30000000, 'accepted': 140, 'accepted_nonzero_error': 0, 'failed_blocks': 0, 'failed_outputs': 0, 'eps_out_95_upper_zero_fail': 0.02142857142857143, 'purifies_at_95': False, 'seed': 4}

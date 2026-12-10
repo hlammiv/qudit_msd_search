@@ -1,6 +1,6 @@
 {
- "A_d": null,
- "Ad_evidence": "Not computed",
+ "A_d": 276,
+ "Ad_evidence": "Exact weight-7 census (46 classes, L_7 = 193.2; runs/weighted/p7_m4_sphere_1746_270_7_census.json)",
  "artifact_id": "imported-p7-n1746-k270-c93a88f0735a",
  "certificate": {
   "date": "2026-10-30",
@@ -398,7 +398,7 @@
  "label": "[[1746,270,7]]_7",
  "m": 4,
  "n": 1746,
- "note": "Weighted sphere-charge support on F_7^4, outputs = 270 cube-class points (plane-sweep seed 19); certified 2026-10-30 (CERTIFY_P7.md).",
+ "note": "Weighted sphere-charge support on F_7^4, outputs = 270 cube-class points (plane-sweep seed 19); certified 2026-10-30 (CERTIFY_P7.md). This draw (sweep seed 19) is the [[1746,270,7]]_7 used in paper_scripts and runs/paper_repro; the seed-407 record c833577e4463 is a different code with the same parameters.",
  "p": 7,
  "performance": {
   "acceptance_mc": {
@@ -409,28 +409,49 @@
     "0.003": 0.005085,
     "0.01": 0.0
    },
-   "note": "Monte Carlo; equals (1-eps)^n within 1%",
+   "note": "Monte Carlo on the seed-407 draw (runs/certify/mc_mats_1746.npz); P_acc equals (1-eps)^n within 1%, so it applies to this draw too",
    "source": "runs/certify/pacc_mc.json"
   },
   "census": {
    "A_d": 276,
    "L_d_per_output": 193.2,
    "c_eps": 0.0006901577503429355,
-   "weight": 7,
    "complete": true,
-   "source": "runs/weighted/p7_m4_sphere_1746_270_7_census.json"
+   "source": "runs/weighted/p7_m4_sphere_1746_270_7_census.json",
+   "weight": 7
   },
   "exact_curve": false,
   "notes": "exact enumeration infeasible (dim A = 56)",
-  "rigorous_bounds": true,
+  "one_sided_mc": {
+   "accepted": 461,
+   "eps": 0.007,
+   "eps_out_95_upper": 0.006507592190889371,
+   "failed_blocks": 0,
+   "matrices": "runs/paper_repro/mc/mc_mats_1746s19.npz",
+   "note": "rule of three, 0 failed blocks: purifies at 0.7%",
+   "shots": 100000000,
+   "source": "runs/paper_repro/mc/out/m1746s19_e0070_s{1..8}.json"
+  },
   "rigorous": {
-   "source": "runs/weighted/p7_m4_sphere_1746_270_7_census.json",
    "module": "qmsd.rigorous_curve",
-   "threshold_rigorous": 0.0033993747806256545,
    "saving_proved": {
     "1e-2->1e-30": 4.322,
     "1e-3->1e-30": 3.093
-   }
+   },
+   "source": "runs/weighted/p7_m4_sphere_1746_270_7_census.json",
+   "threshold_rigorous": 0.0033993747806256545,
+   "threshold_rigorous_w89": 0.003703773048258304,
+   "threshold_rigorous_w89_note": "census-free weight-7 bound plus proved weight-8/9 bounds (sphere_weight8/9_bound); runs/weighted/sphere_thresholds.json"
+  },
+  "rigorous_bounds": true,
+  "weight8_estimate": {
+   "N8_classes": 7690,
+   "distinct_found": 5823,
+   "equal_coefficient_classes_found": 2,
+   "method": "Stern ISD, 2x14 searches, Lincoln-Petersen (n1=3859, n2=3941, m=1977); estimate, not proven",
+   "random_code_law": 7904,
+   "source": "runs/paper_repro/misc/isd8/capture_recapture.json",
+   "stat_err": 90
   }
  },
  "provenance": "qmsd CLI search import",

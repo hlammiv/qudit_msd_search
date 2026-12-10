@@ -365,7 +365,7 @@
   "label": "[[1746,270,7]]_7",
   "m": 4,
   "n": 1746,
-  "note": "Imported search parameters: {\"jobs\": 1, \"m\": 4, \"max_triples\": 0, \"min_keep_distance\": null, \"p\": 7, \"sampler\": \"weighted sphere-charge sweep (scratchpad/plane_sweep.py) + certify_candidate.py\", \"seed\": 407, \"target_k\": 270, \"top\": 1, \"trials\": 1}",
+  "note": "Imported search parameters: {\"jobs\": 1, \"m\": 4, \"max_triples\": 0, \"min_keep_distance\": null, \"p\": 7, \"sampler\": \"weighted sphere-charge sweep (scratchpad/plane_sweep.py) + certify_candidate.py\", \"seed\": 407, \"target_k\": 270, \"top\": 1, \"trials\": 1} NOTE: not the seed-19 code (c93a88f0735a) used in paper_scripts; runs/certify/mc_mats_1746.npz and pacc_mc.json are this draw.",
   "p": 7,
   "performance": {
     "acceptance_mc": {

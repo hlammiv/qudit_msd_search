@@ -1,0 +1,3 @@
+5e+06 shots: accepted 75 (nonzero 0), failed blocks 0 [65s]
+1e+07 shots: accepted 121 (nonzero 0), failed blocks 0 [131s]
+RESULT {'code': '296_19', 'n': 296, 'k': 65, 'eps': 0.0375, 'shots': 10000000, 'accepted': 121, 'accepted_nonzero_error': 0, 'failed_blocks': 0, 'failed_outputs': 0, 'eps_out_95_upper_zero_fail': 0.024793388429752067, 'purifies_at_95': True, 'seed': 1}

@@ -1,0 +1,10 @@
+w=6 mode=full: 22181500 left entries, right 100 patterns x 10 scalars
+{'accepted_classes': 3780, 'logical_classes': 3780, 'outputs_hist': {2: 3780}, 'sec': 569}
+w=6 mode=pm1: 887260 left entries, right 4 patterns x 2 scalars
+w6 pm1: 0 accepted, 0 logical (13s)
+w=7 mode=pm1: 887260 left entries, right 8 patterns x 2 scalars
+w7 pm1: 0 accepted, 0 logical (108s)
+w=8 mode=pm1: 47912040 left entries, right 8 patterns x 2 scalars
+w8 pm1: 0 accepted, 0 logical (473s)
+w=9 mode=equal: 5989005 left entries, right 1 patterns x 1 scalars
+w9 equal: 45 accepted, 45 logical (359s)

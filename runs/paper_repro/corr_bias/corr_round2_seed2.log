@@ -1,0 +1,63 @@
+{
+ "round1": {
+  "shots": 40000000,
+  "eps": 0.03,
+  "seed": 2,
+  "accepted": 1959577,
+  "failing_blocks": 81,
+  "block_error": 4.133545147753827e-05,
+  "mean_wrong_outputs": 8.185185185185185,
+  "blocks_exactly5": 64,
+  "wrong_outputs_histogram": {
+   "5": 64,
+   "18": 1,
+   "19": 4,
+   "20": 5,
+   "21": 5,
+   "22": 2
+  },
+  "eps_out_avg": 1.537901477531306e-05
+ },
+ "same_block_enumeration": {
+  "choices_per_block": 646646,
+  "eps2_same": 8.541196817580553e-09,
+  "bootstrap_sd": 1.8624480990916605e-09,
+  "bootstrap_68": [
+   6.711898635639157e-09,
+   1.040127266522329e-08
+  ],
+  "blocks_contributing": 32,
+  "blocks_ge10_wrong": 17,
+  "share_from_ge10_wrong": 0.6710708675967846,
+  "max_block_share": 0.08869999076041762,
+  "frac_choices_accepted_from_failing_blocks": 0.02398316433404153,
+  "frac_accepted_choices_that_fail": 0.008615680012227372
+ },
+ "same_block_random_ordered": {
+  "samples_per_block": 2000000,
+  "eps2": 8.588843408551949e-09,
+  "bootstrap_sd": 1.5084046812964239e-09
+ },
+ "direct_same_block_first10": {
+  "prefix_shots": 10000000,
+  "round2_blocks": 490296,
+  "accepted": 490277,
+  "failed": 0
+ },
+ "direct_same_block_first10_fullrun": {
+  "round2_blocks": 1959577,
+  "accepted": 1959496,
+  "failed": 0
+ },
+ "pooled": {
+  "round2_blocks": 4311069,
+  "accepted": 4310406,
+  "failed": 0,
+  "upper95": 6.959901225081814e-07
+ },
+ "engine": {
+  "eps_in_round2": 1.537901477531306e-05,
+  "f2_eps_out": 1.1748025398352069e-20,
+  "ratio_same_over_engine": 727032546148.4491
+ }
+}
