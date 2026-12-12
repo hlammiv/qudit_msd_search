@@ -148,6 +148,7 @@ def pool_map(fn, tasks, workers, mem_gb=0, on_result=None):
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor, as_completed
     ctx = mp.get_context("fork" if sys.platform.startswith("linux") else "spawn")
+    nfail = 0
     with ProcessPoolExecutor(max_workers=workers, mp_context=ctx, initializer=cap_memory, initargs=(mem_gb,)) as ex:
         futs = {ex.submit(fn, *t): t for t in tasks}
         for f in as_completed(futs):
@@ -156,9 +157,13 @@ def pool_map(fn, tasks, workers, mem_gb=0, on_result=None):
                 r = f.result()
             except Exception as e:                  # one failed task does not stop the others; it reruns next time
                 print(f"task {t[:6]} FAILED: {type(e).__name__}: {e}", flush=True)
+                nfail += 1
                 continue
             if on_result:
                 on_result(t, r)
+    if nfail:                                       # nonzero exit, so ticket.py reports "stopped" rather than "finished"
+        print(f"{nfail} of {len(tasks)} pieces failed and were not saved; rerun the same command to retry them", flush=True)
+        sys.exit(3)
 
 
 class Progress:

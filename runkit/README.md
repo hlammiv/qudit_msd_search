@@ -9,10 +9,10 @@ Several machines can therefore share a job with `--shard i/m`; the outputs are t
 |---|---|---|---|---|---|
 | escape 5e-4 | `escape.py --p 5e-4` | correlated-decoder escape at p = 5e-4 (finishes the run paused on lenore) | 344 (slice, basis) | ~0.9 CPU-h each (measured), ~300 CPU-h total | 0.64 GB (measured) |
 | escape 7e-4 | `escape.py --p 7e-4` | the same at p = 7e-4 (new run) | ~404 | ~350 CPU-h | 0.64 GB |
-| CSUM D = 15 | `csum.py` | one more distance for the logical-CSUM fit | 26 chunks of 1e4 shots (+26 memory-reference chunks with `--with-memory`) | ~4 CPU-h per chunk (estimate), ~100 CPU-h per tier, plus a 53 CPU-min setup per basis per machine (measured) | 1.5 GB (measured) |
-| window | `window.py` | does the look-ahead the correlated decoder needs grow with D? (host D = 11, 13; CSUM D = 9; b = 0, 2, 4, 6, 8) | 44 chunks | ~250 CPU-h | ~1 GB |
+| CSUM D = 15 | `csum.py` | one more distance for the logical-CSUM fit | 26 chunks of 1e4 shots (+26 memory-reference chunks with `--with-memory`) | 66–88 CPU-min per chunk, 34 CPU-h for the CSUM tier, plus a 53–100 CPU-min setup per basis per machine (all measured on lenore, 2026-12-11) | 3.9 GB peak per chunk worker (1.5 GB for the setup); the cap defaults to 10 GB |
+| window | `window.py` | does the look-ahead the correlated decoder needs grow with D? (host D = 11, 13; CSUM D = 9; b = 0, 2, 4, 6, 8) | 44 chunks | 44 CPU-h in all (measured 2026-12-11): CSUM D = 9 and host D = 11 ~1 CPU-h per chunk, host D = 13 1.5–1.8 CPU-h on lenore | 0.9 GB peak (measured) |
 
-The escape costs were measured here (310 CPU-s per 5 000 shots, on a busy box); the CSUM and window costs are extrapolated from smaller D. Run a few pieces first (`--max-slices 2`, `--max-chunks 2`) and look at the `cpu-h` each progress line reports.
+The escape costs were measured here (310 CPU-s per 5 000 shots, on a busy box); the CSUM and window costs were measured in the 2026-12-11 ticket run (lenore; a faster desktop needed about half the CPU time). Run a few pieces first (`--max-slices 2`, `--max-chunks 2`) and look at the `cpu-h` each progress line reports.
 
 ## Install
 
@@ -22,6 +22,9 @@ python3 -m venv venv && . venv/bin/activate
 pip install -r runkit/requirements.txt
 pip install fusion-blossom==0.2.13                  # optional, for --matcher fb
 ```
+
+If `python3 -m venv` fails (Debian/Ubuntu without the `python3-venv` package) and you cannot install it, put the packages in a private folder instead:
+`python3 -m pip install --target pylib -r runkit/requirements.txt`, then run every command with `PYTHONPATH=$PWD/pylib` in front.
 
 The scripts pin BLAS to one thread, so `--workers` is the number of cores used.
 Each worker gets an address-space cap (`--mem-gb`): a worker that runs past it fails with MemoryError, and that piece reruns next time.
@@ -36,8 +39,8 @@ Every job is also cut into small numbered **tickets**:
 |---|---|---|---|
 | escape 5e-4 (`esc5-000` … `esc5-085`) | 86 | 2 slices × 2 bases, ~3.6 CPU-h, up to 4 workers | 0.7 GB |
 | escape 7e-4 (`esc7-000` … `esc7-100`) | 101 | the same | 0.7 GB |
-| CSUM D = 15 (`csum-00` … `csum-13`) | 14 | 1–2 chunks of one basis, ~5–9 CPU-h incl. a ~1 CPU-h setup | 1.5 GB |
-| window (`win-00` … `win-43`) | 44 | one chunk (cost not measured yet; the D = 13 host ones are the largest) | ~1 GB |
+| CSUM D = 15 (`csum-00` … `csum-13`) | 14 | 1–2 chunks of one basis, 1.1–1.5 CPU-h per chunk plus a ~1.5 CPU-h setup on the first ticket per machine | 3.9 GB peak (see the CSUM note) |
+| window (`win-00` … `win-43`) | 44 | one chunk: ~1 CPU-h (CSUM D = 9, host D = 11), 1.5–1.8 CPU-h (host D = 13), setup under a minute | 0.9 GB |
 
 ```bash
 python runkit/ticket.py list --markdown     # a table to paste into a sign-up sheet

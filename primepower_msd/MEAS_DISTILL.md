@@ -1822,12 +1822,64 @@ use only information available at decision time.  Text errors found in the revie
 - The sparse-encoder ratio is 1.14–2.64× ([[64,26]] 1.49×).  The best-exposure gadget (41 CSUMs, depth 35) is not the
   CSUM-minimal network.
 
+## 5m. Run-kit results (2026-12-11): correlated escape at 5×10⁻⁴ / 7×10⁻⁴, CSUM D = 15, window look-ahead
+The three jobs of `runkit/` were cut into tickets and run on lenore, lucia and loranne: about 500 CPU-h in all (escape 229 + 186, CSUM 34, window 44, plus setups).  The merged
+records are in `runs/surface/runkit_20261211/`.  Every ticket returned; the escape merges found every residual and clean
+slice of both runs (202 slices each, no `--partial`).
+
+- **Correlated escape at low p** (`escape_corr_p{5e-4,7e-4}.jsonl`, pooled with `scratchpad/pool_runkit_escape.py`).  Same
+  recipe as the 10⁻³ record: d = 4 priors, closed-window syndrome gap, 2×10⁶ cultivation shots and 10⁷ clean frames per p.
+  The 5×10⁻⁴ run includes lenore's first 30 slices (same frame set, the manifests agree).  Error per input at cut c,c, with
+  (residual + clean) events, 90% UL and attempts per kept input:
+
+  | p | decoder | cut 6 | cut 7 | cut 9 |
+  |---|---|---|---|---|
+  | 5×10⁻⁴ | base | 1.7×10⁻⁵ (0+62), 2.7×10⁻⁵, 5.6 | 8.3×10⁻⁶ (0+28), 1.7×10⁻⁵, 5.8 | 2.8×10⁻⁶ (0+9), 1.2×10⁻⁵, 6.2 |
+  | 5×10⁻⁴ | corr | 7.4×10⁻⁶ (0+27), 1.6×10⁻⁵, 5.5 | 4.0×10⁻⁶ (0+14), 1.2×10⁻⁵, 5.7 | 1.5×10⁻⁶ (0+5), 9.8×10⁻⁶, 6.1 |
+  | 7×10⁻⁴ | base | 5.4×10⁻⁵ (0+118), 7.5×10⁻⁵, 12.0 | 3.2×10⁻⁵ (0+65), 5.2×10⁻⁵, 12.7 | 8.7×10⁻⁶ (0+16), 2.9×10⁻⁵, 14.2 |
+  | 7×10⁻⁴ | corr | 2.7×10⁻⁵ (0+61), 4.5×10⁻⁵, 11.5 | 1.5×10⁻⁵ (0+33), 3.3×10⁻⁵, 12.1 | 5.2×10⁻⁶ (0+10), 2.3×10⁻⁵, 13.5 |
+
+  - As at 10⁻³, the correlated decoder halves the clean failures at the same discard.  The base rows reproduce the earlier
+    single-seed priors runs (7×10⁻⁴ cut 7: 4.9×10⁻⁵ at 12.8 attempts there).
+  - The gap saturates near 14 at 7×10⁻⁴ (near 15 at 5×10⁻⁴), so cut 15 keeps nothing at 7×10⁻⁴.  The merge's printed cut-15
+    line is meaningless there; use the table.
+  - From cut 6 up no residual frame fails.  The UL is then set by the 2×10⁶ cultivation shots (≈ 2.3 events over the kept
+    residuals), so it stays at 1–2×10⁻⁵ however far the cut goes.
+  - The slices store only the flip bit, so the failure-value mix (and c) is not measured.  The inputs are charged at c = 35.
+- **Footprint at low p** (`scratchpad/t_staging.py table`, now with these inputs at the 90% UL and c = 35).
+  - 10⁻¹⁰: the same D as with the old closed-window inputs (7×10⁻⁴: D = 17 central / 19 pessimistic; 5×10⁻⁴: 15 / 17).
+    The host and CSUM floor sets D there; the escape now meets the target at the worst-case c, where before it relied on
+    uniform c.
+  - 10⁻¹²: one [[7,1,3]] round now suffices.  7×10⁻⁴: D = 21, 8 640 q central (D = 23, 10 224 q pessimistic), 202
+    attempts/output (cut 9).  5×10⁻⁴: D = 19, 7 200 q under every fit, 82 attempts/output (cut 6).  The old inputs had no
+    one-round solution (5×10⁻⁴ needed two rounds and 1 261 attempts/output).
+- **CSUM at D = 15** (`corr_csum15_tick1.jsonl`, CSUM only, 66–88 CPU-min and 3.9 GB per 10⁴-shot chunk).  Correlated
+  failures: Z 19, X 25 in 10⁵ shots at 3×10⁻³ (avg 2.2×10⁻⁴); Z 101, X 76 in 3×10⁴ at 4×10⁻³ (avg 2.95×10⁻³).
+  - At 3×10⁻³ the point falls between the fits: 0.72× the `alld9` prediction (3.0×10⁻⁴) and 1.27× `p3d9` (1.7×10⁻⁴).
+    At 4×10⁻³ it matches `alld9` (0.97×).
+  - Refits with D = 15 (`corr_csum_fit.py`): `alld9` p_th 7.20 → 7.33×10⁻³, `p3d9` 8.67 → 8.26×10⁻³, `alld7` 8.26 → 8.14×10⁻³.
+  - Footprint record (`footprint_tick_proxy.py`, worst of the four fits): 10⁻¹⁰ and 10⁻¹² at 10⁻³ unchanged (D = 21, 7 112 q;
+    D = 25, 10 056 q).  10⁻¹⁵ moves from D = 33 (17 480 q) to D = 31 (15 432 q).  The record code still carries the 2026-12-01
+    fits.
+- **Window look-ahead at larger D** (`window.jsonl`, 44 chunks).  Windowed / full-record correlated failures:
+
+  | | p | full | b = 0 | b = 2 | b = 4 | b = 6 | b = 8 |
+  |---|---|---|---|---|---|---|---|
+  | host D = 11 | 2e-3 / 3e-3 | 3 / 26 | 9.3 / 6.7 | 1.00 / 0.92 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+  | host D = 13 | 2e-3 / 3e-3 | 0 / 7 | — / 12.7 | — / 1.29 | — / 0.86 | — / 1.00 | — / 1.00 |
+  | CSUM D = 9 | 2e-3 / 3e-3 | 63 / 169 | 4.3 / 4.5 | 1.06 / 1.31 | 1.08 / 1.05 | 1.03 / 0.98 | 1.00 / 0.99 |
+
+  - b = 4 matches the full record at every point, and the b = 2 deficit at D = 11–13 (0.92–1.29) is no larger than at D = 9
+    (1.09–1.29).  Here b = 4 spans 9 of 14 rounds at D = 13, so unlike the D ≤ 9 test above the window is shorter
+    than the record.  The look-ahead the correlated gain needs looks saturated at about 4 rounds through D = 13.
+  - Caveat: the host D = 13 points rest on 7–9 events at 3×10⁻³ and none at 2×10⁻³.
+
 ## 6. Open / next
 Potential future work (2026-12-01, not needed for the record): (a) a small-D end-to-end check of the footprint composition
 (cultivation → escape → host → [[7,1,3]] in one simulation at D = 5–7, p ≈ 2–3×10⁻³); (b) biased Z_{2^k} noise (errors weighted
-by 2-adic order) on host + CSUM at D = 5–9; (c) the correlated escape at 5×10⁻⁴ (60/404 slices checkpointed on lenore,
-`runs/surface/ckpt_5e4_s500000_corr`) and at 7×10⁻⁴, so the low-p rows use correlated escape inputs; (d) a D = 15 correlated CSUM
-point at 2×10⁻³ to narrow the record-vs-central fit range.
+by 2-adic order) on host + CSUM at D = 5–9; (c) done (§5m): the correlated escape at 5×10⁻⁴ and 7×10⁻⁴, now the low-p inputs;
+open: dump its failure values to measure c; (d) partly done (§5m): D = 15 correlated CSUM at 3×10⁻³ and 4×10⁻³ (between the
+fits); open: the 2×10⁻³ point and the memory reference (`csum.py --with-memory`).
 Items 1–9 are a dated log.  Their footprint numbers belong to the recipe of their date; the current record is §5k and its
 open caveats are §5l.
 1. Done (§5d): concatenated order-3 stages; partial discard ruled out.

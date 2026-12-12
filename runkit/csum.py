@@ -210,7 +210,8 @@ def main():
     ap.add_argument("--out-file", default=os.path.join(C.KIT, "out", "csum", "csum_D15.jsonl"))
     ap.add_argument("--also-done", nargs="*", help="other jsonl files whose chunks count as done")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
-    ap.add_argument("--mem-gb", type=float, default=4.0, help="address-space cap per worker (GB)")
+    ap.add_argument("--mem-gb", type=float, default=10.0,
+                    help="address-space cap per worker (GB); a D = 15 chunk passes 4 GB (2026-12-11: every task died at the old 4 GB cap)")
     ap.add_argument("--pause-below-gb", type=float, default=0)
     ap.add_argument("--shard", help="i/m: take chunks with index %% m == i")
     ap.add_argument("--max-chunks", type=int, default=0)

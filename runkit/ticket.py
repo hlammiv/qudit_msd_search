@@ -43,7 +43,7 @@ def csum_tickets(per=2):
         for k in range(0, len(js), per):
             idx = js[k:k + per]
             out.append(dict(id=f"csum-{len(out):02d}", job="CSUM D=15", what=f"basis {b}, p={p:g}, seeds {[T[j][4] for j in idx]}",
-                            cpu_h=4.0 * len(idx) + 0.9, mem_gb=1.5, max_workers=len(idx),
+                            cpu_h=4.0 * len(idx) + 0.9, mem_gb=5.0, max_workers=len(idx),
                             cmd=[PY, f"{KIT}/csum.py", "run", "--chunks", ",".join(map(str, idx))],
                             returns="runkit/out/csum/csum_D15.jsonl"))
     return out
@@ -103,6 +103,8 @@ def cmd_run(args):
     t = find(args.id)
     w = min(args.workers, t["max_workers"])
     cmd = t["cmd"] + ["--workers", str(w)] + (["--pause-below-gb", str(args.pause_below_gb)] if args.pause_below_gb else [])
+    if args.mem_gb:
+        cmd += ["--mem-gb", str(args.mem_gb)]
     print(f"ticket {t['id']}: {t['job']}, {t['what']}; ~{t['cpu_h'] or '?'} CPU-h on {w} worker(s)", flush=True)
     print("running:", " ".join(cmd), flush=True)
     rc = subprocess.call(cmd)
@@ -121,6 +123,8 @@ def main():
     ap.add_argument("--markdown", action="store_true", help="list as a table to paste into a sign-up sheet")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--pause-below-gb", type=float, default=0)
+    ap.add_argument("--mem-gb", type=float, default=0,
+                    help="address-space cap per worker in GB (default: the job's own, 4); CSUM D = 15 chunks need more than 4")
     args = ap.parse_args()
     if args.cmd != "list" and not args.id:
         ap.error("give a ticket id, e.g. esc5-017")

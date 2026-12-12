@@ -41,7 +41,9 @@ FITS_X = {"d7": (1.120, 0.907, 9.10e-3), "alld7": (0.650, 0.501, 7.95e-3),   # f
           "alld9": (0.288, 0.193, 6.97e-3), "p3d9": (0.525, 0.373, 7.87e-3)}
 # p, target: (escape cut, attempts per kept input A, p_in UL, c of the measured escape failures)
 RECIPE = {(1e-3, 1e-10): (7, 36.9, 6.38e-5, 10.8), (1e-3, 1e-12): (9, 46.1, 2.28e-5, 5.1),
-          (7e-4, 1e-10): (7, 11.4, 1.0e-4, 3.148), (5e-4, 1e-10): (7, 5.6, 6.6e-5, 3.148)}   # low p: old closed-window cut 7, uniform c
+          (7e-4, 1e-10): (6, 11.5, 4.49e-5, 35.0), (5e-4, 1e-10): (6, 5.5, 1.59e-5, 35.0)}
+# low p: correlated escape (run kit, runs/surface/runkit_20261211, scratchpad/pool_runkit_escape.py), cut 6 at the 90% UL; the
+# failure-value mix was not dumped there, so c = 35 (order-2 worst case).  Was the old closed-window cut 7 at uniform c = 3.148.
 ROOT = Path(__file__).resolve().parents[1]
 T_ATT = {r["p"]: r for r in map(json.loads, open(ROOT / "runs/surface/attempt_time.jsonl"))}
 
@@ -217,9 +219,15 @@ def split_exposures(Delta, tau_T=2):
                 xpre=sum(N.values()) - sum(NZ.values()) - xg - xr, T_end=T_end)
 
 
-# One-round inputs per p: (label, attempts per kept input A, p_in UL, c); 1e-3 correlated escape, low p old closed-window cut 7
+# One-round inputs per p: (label, attempts per kept input A, p_in UL, c).  1e-3: correlated escape with the measured c.
+# 7e-4 / 5e-4: correlated escape of the 2026-12-11 run kit (runs/surface/runkit_20261211, 2e6 cultivation shots and 1e7 clean
+# frames per p; scratchpad/pool_runkit_escape.py) at the 90% UL, charged at c = 35 since its failure-value mix was not dumped.
+# (Was: old closed-window cut 7, 11.4 / 1.0e-4 and 5.6 / 6.6e-5, uniform c = 3.148; same 1e-10 rows, no one-round 1e-12.)
 INPUTS_P = {1e-3: [("corr cut 7", 36.9, 6.38e-5, 10.8), ("corr cut 9", 46.1, 2.28e-5, 5.1)],
-            7e-4: [("cut 7", 11.4, 1.0e-4, 3.148)], 5e-4: [("cut 7", 5.6, 6.6e-5, 3.148)]}
+            7e-4: [(f"corr cut {k}", A, q, 35.0) for k, A, q in ((6, 11.5, 4.49e-5), (7, 12.1, 3.32e-5), (8, 12.7, 2.89e-5),
+                                                                 (9, 13.5, 2.35e-5), (10, 14.8, 2.01e-5))],
+            5e-4: [(f"corr cut {k}", A, q, 35.0) for k, A, q in ((6, 5.5, 1.59e-5), (7, 5.7, 1.23e-5), (8, 5.8, 1.06e-5),
+                                                                 (9, 6.1, 9.81e-6))]}
 GRAFT_D = 15
 
 
@@ -266,7 +274,7 @@ if __name__ == "__main__" and "table" in sys.argv[1:]:
     rows = []
     for layout in ("transversal", "compact", "intermediate"):
         print(f"--- layout {layout}")
-        for p, tgt in ((1e-3, 1e-10), (1e-3, 1e-12), (7e-4, 1e-10), (5e-4, 1e-10)):
+        for p, tgt in ((1e-3, 1e-10), (1e-3, 1e-12), (7e-4, 1e-10), (5e-4, 1e-10), (7e-4, 1e-12), (5e-4, 1e-12)):
             c_, w_ = footprint(p, tgt, CENTRAL, layout), footprint(p, tgt, ALL, layout)
             print(f"  p={p:.0e} {tgt:.0e}: central D={c_['D']} {c_['qudits']} q ({c_['input']}, {c_['attempts']:.0f} att, "
                   f"{c_['period']:.0f} rounds/out) | pessimistic D={w_['D']} {w_['qudits']} q")
