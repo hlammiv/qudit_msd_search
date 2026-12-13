@@ -4,7 +4,7 @@ The census (host_census) gives T zero duration and the footprint has no patches 
 teleport: a state from storage is grown into a landing patch at the block distance D, one transversal CSUM couples it to
 the block wire, the landing patch is measured, and the S-type correction is applied.  Model:
 
-  * Production.  F factories (702 qudits each) produce kept escaped states at one per Delta = t_in / F rounds
+  * Production.  F factories (463 qudits each, the published d1=5 -> D=15 circuit) produce kept escaped states at one per Delta = t_in / F rounds
     (t_in from runs/surface/attempt_time.jsonl as in rate_footprint.py).  One output takes 15 states: the input and 14 T.
   * Storage.  N_store patches at distance D_s.  The round starts when N_store states (input included) are stored, and the
     remaining 15 - N_store arrive during the round at Delta intervals.  Max storage wait W = N_store Delta + tau_g.
@@ -19,7 +19,7 @@ the block wire, the landing patch is measured, and the S-type correction is appl
 
 Error per output = floor(staged exposures, D) + c p_in^3 + 35 [(p_in + p_s)^3 - p_in^3]; D = smallest odd D reaching
 the target under the worst of the four corr refits (record convention).
-Qudits = 8 x 2D^2 + N_store x 2 D_s^2 + N_land x 2D^2 + F x 702.
+Qudits = 8 x 2D^2 + N_store x 2 D_s^2 + N_land x 2D^2 + F x 463.
 
 python scratchpad/t_staging.py [check|table]   (check: tau_T = 0, no storage -> the record D = 21 / 25;
   table: the final model of MEAS_DISTILL 5l, central and pessimistic fits, three layouts -> runs/meas_distill/t_staging_table.json)
@@ -35,7 +35,7 @@ from primepower_msd import host_census as HC
 
 D4 = 4
 TICKS_PER_ROUND = 10
-FACTORY_Q = 702
+FACTORY_Q = 463
 HOST = dict(A=0.259, p_th=9.04e-3)                     # correlated single-patch host, D >= 7, both bases (corr_host_fit.py)
 # X basis, (A_csum, A_mem, p_th, B) of p_fail = A x^n (1 + B x), x = p / p_th, n = (D+1)/2: Poisson fits with the low-p limit
 # fixed (scratchpad/poisson_fits.py, paper RF-A1 / RF-D1, 2026-12-12).  Every set holds the D = 7-13 files, the run-kit D = 15
