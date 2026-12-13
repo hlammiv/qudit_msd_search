@@ -1,0 +1,13 @@
+10:35:30 start p=1e-3 shots=4000000 par-hooks
+10:39:40 done p=1e-3 par-hooks
+10:39:40 start p=7e-4 shots=10000000 par-hooks
+10:48:25 done p=7e-4 par-hooks
+10:48:25 start p=5e-4 shots=20000000 par-hooks
+11:03:53 done p=5e-4 par-hooks
+11:03:53 start p=1e-3 shots=16000000 par-hooks-f1-esc
+12:06:31 done p=1e-3 par-hooks-f1-esc
+12:06:31 start p=7e-4 shots=10000000 par-hooks-f1-esc
+12:38:26 done p=7e-4 par-hooks-f1-esc
+12:38:26 start p=5e-4 shots=20000000 par-hooks-f1-esc
+13:39:29 done p=5e-4 par-hooks-f1-esc
+ALLDONE

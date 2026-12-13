@@ -67,19 +67,22 @@ class fits_swapped:
 # zdsim sampler (fixed 2026-12-11): 4% of DEP1 / 0.4% of DEP2 hits were the identity, so old runs saw 0.977 p.  Still applied to
 # the host fit (HOST, old runs); the FITS_X above are already at the nominal p.
 SAMPLER_PTH = 0.977
-# attempts per kept input with the fixed sampler: cultivation acceptance 0.2875 -> 0.2836 (1e6 shots each, scratchpad
-# sampler_impact) and the escape keep at the cut (runs/surface/fixesc_d4_20261212, same seeds): cut 7 113 868 / 117 144, cut 9
-# 98 221 / 101 254.  Measured at 1e-3; at 7e-4 and 5e-4 the log of the cut-7 factor is scaled by p / 1e-3 (the offset is 0.023 p).
+# attempts per kept input with the fixed sampler = (old / fixed cultivation acceptance, measured at every p: runs/cultivation
+# cult_escape_e2e.jsonl vs e2e_fixed_20261213, par-hooks-f1-esc, same shots) x (old / fixed escape keep per cut, measured at 1e-3
+# on the same seeds: runs/surface/fixesc_d4_20261212; at 7e-4 and 5e-4 its log is scaled by p / 1e-3, the offset being 0.023 p).
+CULT_ACC_FIX = {1e-3: (4602897 / 16e6, 4541807 / 16e6), 7e-4: (4181268 / 1e7, 4143175 / 1e7), 5e-4: (10727421 / 2e7, 10656657 / 2e7)}
 _KEEP_FIX = {0: (180376, 184892), 1: (169429, 173690), 2: (159050, 163239), 3: (148985, 152815), 4: (139636, 143523),
              5: (130560, 134362), 6: (121923, 125409), 7: (113868, 117144), 8: (106010, 109219), 9: (98221, 101254),
              10: (90225, 93330), 11: (82368, 85287), 12: (74337, 77004), 13: (66066, 68643)}   # (fixed, old) kept per cut
-ATT_FIX_1e3 = {c: (0.2875 / 0.2836) * old / new for c, (new, old) in _KEEP_FIX.items()}
+ESC_KEEP_FIX = {c: old / new for c, (new, old) in _KEEP_FIX.items()}
 
 
 def att_fix(p, cut):
-    if p == 1e-3:
-        return ATT_FIX_1e3[cut]
-    return ATT_FIX_1e3[cut] ** (p / 1e-3)
+    old, new = CULT_ACC_FIX[p]
+    return old / new * ESC_KEEP_FIX[cut] ** (p / 1e-3)
+
+
+ATT_FIX_1e3 = {c: att_fix(1e-3, c) for c in ESC_KEEP_FIX}
 # p, target: (escape cut, attempts per kept input A, p_in UL, c of the measured escape failures)
 RECIPE = {(1e-3, 1e-10): (7, 36.9, 6.38e-5, 10.8), (1e-3, 1e-12): (9, 46.1, 2.28e-5, 5.1),
           (7e-4, 1e-10): (6, 11.5, 4.49e-5, 35.0), (5e-4, 1e-10): (6, 5.5, 1.59e-5, 35.0)}

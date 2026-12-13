@@ -150,7 +150,8 @@ def main():
                    e2e_fails_per_accepted_nocut=int((keep & bad).sum()) / max(acc, 1),
                    extra_discard=int((~keep_cut).sum()) / max(acc, 1), escape=parse(cfg)[2], by_cut=by_cut, a_trivial=a_triv,
                    trivial_fails=tfail, p_out=p_out, attempts_per_kept=att, common_noise=True, keep_disagree=keep_disagree, joint=joint, seconds=round(time.time() - t, 1))
-        with open("runs/cultivation/cult_escape_e2e.jsonl", "a") as f:
+        out["sampler"] = "fixed" if FrameSim._rand_nonid.__doc__ and "axis 1" in FrameSim._rand_nonid.__doc__ else "unknown"
+        with open(__import__("os").environ.get("CULT_E2E_OUT", "runs/cultivation/cult_escape_e2e.jsonl"), "a") as f:
             f.write(json.dumps(out) + "\n")
         print(json.dumps(out), flush=True)
 
