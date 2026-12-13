@@ -78,9 +78,10 @@ class FrameSim:
         self.meas = np.zeros((shots, circ.n_meas), dtype=np.int64)
 
     def _rand_nonid(self, k, size):
-        """uniform non-zero vectors in Z_d^k, shape (size, k)."""
+        """uniform non-zero vectors in Z_d^k, shape (*size, k).  (Until 2026-12-11 this stacked on axis 1, which with a 2-D size
+        scrambled the components across qudits in the callers' reshape: 4% of DEP1 and 0.4% of DEP2 hits were the identity.)"""
         r = self.rng.integers(1, self.d ** k, size=size)
-        return np.stack([(r // self.d ** j) % self.d for j in range(k)], axis=1)
+        return np.stack([(r // self.d ** j) % self.d for j in range(k)], axis=-1)
 
     def _vec(self, k, op):
         """Index arrays for a vectorized S / CSUM layer when every qudit occurs once in it (else None); cached per circuit."""

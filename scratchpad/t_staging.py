@@ -37,8 +37,49 @@ D4 = 4
 TICKS_PER_ROUND = 10
 FACTORY_Q = 702
 HOST = dict(A=0.259, p_th=9.04e-3)                     # correlated single-patch host, D >= 7, both bases (corr_host_fit.py)
-FITS_X = {"d7": (1.120, 0.907, 9.10e-3), "alld7": (0.650, 0.501, 7.95e-3),   # footprint_tick_proxy CORR_FITS, X basis
-          "alld9": (0.288, 0.193, 6.97e-3), "p3d9": (0.525, 0.373, 7.87e-3)}
+# X basis, (A_csum, A_mem, p_th, B) of p_fail = A x^n (1 + B x), x = p / p_th, n = (D+1)/2: Poisson fits with the low-p limit
+# fixed (scratchpad/poisson_fits.py, paper RF-A1 / RF-D1, 2026-12-12).  Every set holds the D = 7-13 files, the run-kit D = 15
+# CSUM points and the fixed-sampler D = 15 / 17 run (runkit/d17.py); the old-sampler runs enter at p_eff = 0.977 p, so p_th is at
+# the nominal p.  alld7 is the fit of the footprint; alld9, p3d9, hi13 check the range in D and p; B capped at 10 (RF-D2).
+FITS_X = {"alld7": (0.5231, 0.3624, 8.7645e-03, 4.105), "alld9": (0.3071, 0.1785, 8.8236e-03, 10.0),
+          "p3d9": (0.3196, 0.2019, 8.7005e-03, 7.367), "hi13": (0.8649, 0.4628, 9.8930e-03, 10.0)}
+# the same four sets refitted with B = 0 (no steepening; disfavored by the data, deviance +5 to +24): the paper's bound (RF-D3)
+FITS_X_B0 = {"alld7": (0.8709, 0.6068, 8.2331e-03, 0.0), "alld9": (0.8165, 0.4812, 8.1117e-03, 0.0),
+             "p3d9": (0.8535, 0.5398, 8.4018e-03, 0.0), "hi13": (3.9761, 2.1496, 9.8350e-03, 0.0)}
+
+
+class fits_swapped:
+    """with fits_swapped(FITS_X_B0) as fits: ... -- FITS_X temporarily replaced; yields the list of labels."""
+    def __init__(self, new):
+        self.new = dict(new)
+
+    def __enter__(self):
+        self.saved = dict(FITS_X); FITS_X.clear(); FITS_X.update(self.new)
+        return list(self.new)
+
+    def __exit__(self, *a):
+        FITS_X.clear(); FITS_X.update(self.saved)
+
+
+# was (before D = 17, p_th at the runs' effective p, scaled by 0.977 here): d7 (0.9088, 0.7267, 9.6276e-03, 2.118) = the old
+# central fit (D = 7-11), alld7 (0.4769, 0.3617, 8.5448e-03, 2.828), alld9 (0.1559, 0.1046, 8.2963e-03, 10.866),
+# p3d9 (0.1863, 0.1265, 8.0884e-03, 6.755)
+# zdsim sampler (fixed 2026-12-11): 4% of DEP1 / 0.4% of DEP2 hits were the identity, so old runs saw 0.977 p.  Still applied to
+# the host fit (HOST, old runs); the FITS_X above are already at the nominal p.
+SAMPLER_PTH = 0.977
+# attempts per kept input with the fixed sampler: cultivation acceptance 0.2875 -> 0.2836 (1e6 shots each, scratchpad
+# sampler_impact) and the escape keep at the cut (runs/surface/fixesc_d4_20261212, same seeds): cut 7 113 868 / 117 144, cut 9
+# 98 221 / 101 254.  Measured at 1e-3; at 7e-4 and 5e-4 the log of the cut-7 factor is scaled by p / 1e-3 (the offset is 0.023 p).
+_KEEP_FIX = {0: (180376, 184892), 1: (169429, 173690), 2: (159050, 163239), 3: (148985, 152815), 4: (139636, 143523),
+             5: (130560, 134362), 6: (121923, 125409), 7: (113868, 117144), 8: (106010, 109219), 9: (98221, 101254),
+             10: (90225, 93330), 11: (82368, 85287), 12: (74337, 77004), 13: (66066, 68643)}   # (fixed, old) kept per cut
+ATT_FIX_1e3 = {c: (0.2875 / 0.2836) * old / new for c, (new, old) in _KEEP_FIX.items()}
+
+
+def att_fix(p, cut):
+    if p == 1e-3:
+        return ATT_FIX_1e3[cut]
+    return ATT_FIX_1e3[cut] ** (p / 1e-3)
 # p, target: (escape cut, attempts per kept input A, p_in UL, c of the measured escape failures)
 RECIPE = {(1e-3, 1e-10): (7, 36.9, 6.38e-5, 10.8), (1e-3, 1e-12): (9, 46.1, 2.28e-5, 5.1),
           (7e-4, 1e-10): (6, 11.5, 4.49e-5, 35.0), (5e-4, 1e-10): (6, 5.5, 1.59e-5, 35.0)}
@@ -47,7 +88,11 @@ RECIPE = {(1e-3, 1e-10): (7, 36.9, 6.38e-5, 10.8), (1e-3, 1e-12): (9, 46.1, 2.28
 ROOT = Path(__file__).resolve().parents[1]
 T_ATT = {r["p"]: r for r in map(json.loads, open(ROOT / "runs/surface/attempt_time.jsonl"))}
 
-P, C, INPUTS = HC.gadget(D4, True, seed=0, tries=1)     # the record's sparse gadget: 41 CSUMs, depth 35, exposures 1 / 2
+# The sparse gadget: the network of seed 22, the least weighted staged exposure (Z + W_X x post-check X) of 200 sparse networks,
+# immune to two-wire CSUM failures; 29 CSUMs (paper RF-A4 follow-up, 2026-12-12; scratchpad gadget_scan).  Was seed 0 (41 CSUMs,
+# chosen on the Z-type census alone): same T-fault signature (all weight 1, 2 detected; 64 of 9 828 weight-3 patterns pass).
+GADGET_SEED = 22
+P, C, INPUTS = HC.gadget(D4, True, seed=GADGET_SEED, tries=1)
 T_LAYERS = {C.zops[k] for k in C.zops if k != "inputs"}
 LAZY = "eager" not in sys.argv[1:] or __name__ != "__main__"                       # lazy: a reset qudit is prepared one round before its first gate
 
@@ -150,19 +195,20 @@ def exposures(Delta, N_store, N_land, tau_T, tau_g):
     return dict(gate=gate, rounds=rounds, xtype=xtype, T_end=T_end)
 
 
-def scale(A, p_th, p, D):
-    return A * (p / p_th) ** ((D + 1) / 2)
+def scale(A, p_th, p, D, B=0.0):
+    x = p / p_th
+    return A * x ** ((D + 1) / 2) * (1 + B * x)
 
 
 def floor(ex, p, D, fit):
-    cs, bs, pt = FITS_X[fit]
-    qr = scale(bs, pt, p, D) / (4 * D)
-    qg = max(scale(cs, pt, p, D) - scale(bs, pt, p, D), 0.0) / 2 + qr
+    cs, bs, pt, B = FITS_X[fit]
+    qr = scale(bs, pt, p, D, B) / (4 * D)
+    qg = max(scale(cs, pt, p, D, B) - scale(bs, pt, p, D, B), 0.0) / 2 + qr
     return ex["gate"] * qg + ex["rounds"] * qr
 
 
 def q_store(p, Ds):
-    return 2 * scale(HOST["A"], HOST["p_th"], p, Ds) / Ds
+    return 2 * scale(HOST["A"], HOST["p_th"] * SAMPLER_PTH, p, Ds) / Ds
 
 
 def solve(p, target, F_fact, N_store, Ds, N_land, tau_T, Dmax=41):
@@ -184,7 +230,7 @@ def solve(p, target, F_fact, N_store, Ds, N_land, tau_T, Dmax=41):
         if max(errs.values()) <= target:
             q = 8 * 2 * D * D + N_store * 2 * ds * ds + (N_land * 2 * D * D if tau_g else 0) + F_fact * FACTORY_Q
             period = max(15 * Delta, ex["T_end"])
-            return dict(D=D, Ds=ds, qudits=q, err=max(errs.values()), err_central=errs["d7"], p_s=p_s, period=period,
+            return dict(D=D, Ds=ds, qudits=q, err=max(errs.values()), err_central=errs["alld7"], p_s=p_s, period=period,
                         T_end=ex["T_end"], gate=ex["gate"], rounds=ex["rounds"], xtype=ex["xtype"], Delta=Delta)
     return None
 
@@ -223,11 +269,13 @@ def split_exposures(Delta, tau_T=2):
 # 7e-4 / 5e-4: correlated escape of the 2026-12-11 run kit (runs/surface/runkit_20261211, 2e6 cultivation shots and 1e7 clean
 # frames per p; scratchpad/pool_runkit_escape.py) at the 90% UL, charged at c = 35 since its failure-value mix was not dumped.
 # (Was: old closed-window cut 7, 11.4 / 1.0e-4 and 5.6 / 6.6e-5, uniform c = 3.148; same 1e-10 rows, no one-round 1e-12.)
-INPUTS_P = {1e-3: [("corr cut 7", 36.9, 6.38e-5, 10.8), ("corr cut 9", 46.1, 2.28e-5, 5.1)],
-            7e-4: [(f"corr cut {k}", A, q, 35.0) for k, A, q in ((6, 11.5, 4.49e-5), (7, 12.1, 3.32e-5), (8, 12.7, 2.89e-5),
-                                                                 (9, 13.5, 2.35e-5), (10, 14.8, 2.01e-5))],
-            5e-4: [(f"corr cut {k}", A, q, 35.0) for k, A, q in ((6, 5.5, 1.59e-5), (7, 5.7, 1.23e-5), (8, 5.8, 1.06e-5),
-                                                                 (9, 6.1, 9.81e-6))]}
+INPUTS_P = {1e-3: [("corr cut 7", 36.9 * att_fix(1e-3, 7), 6.38e-5, 10.8), ("corr cut 9", 46.1 * att_fix(1e-3, 9), 2.28e-5, 5.1)],
+            7e-4: [(f"corr cut {k}", A * att_fix(7e-4, k), q, 35.0) for k, A, q in ((6, 11.5, 4.49e-5), (7, 12.1, 3.32e-5),
+                                                                 (8, 12.7, 2.89e-5), (9, 13.5, 2.35e-5), (10, 14.8, 2.01e-5))],
+            5e-4: [(f"corr cut {k}", A * att_fix(5e-4, k), q, 35.0) for k, A, q in ((6, 5.5, 1.59e-5), (7, 5.7, 1.23e-5),
+                                                                 (8, 5.8, 1.06e-5), (9, 6.1, 9.81e-6))]}
+# A (attempts per kept input) times att_fix: the fixed-sampler attempts; p_in (90% UL of the escape failures) and c are the
+# old-sampler values, which the fixed run does not exceed (cut 7: 9 failures vs 16 on the same seeds).
 GRAFT_D = 15
 
 
@@ -264,7 +312,7 @@ def footprint(p, target, fits, layout="transversal", F_fact=1, ex_cache={}):
     return best
 
 
-CENTRAL, ALL = ["d7"], list(FITS_X)
+CENTRAL, ALL = ["alld7"], list(FITS_X)
 
 
 if __name__ == "__main__" and "table" in sys.argv[1:]:

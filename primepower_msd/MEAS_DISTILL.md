@@ -1874,6 +1874,24 @@ slice of both runs (202 slices each, no `--partial`).
     than the record.  The look-ahead the correlated gain needs looks saturated at about 4 rounds through D = 13.
   - Caveat: the host D = 13 points rest on 7–9 events at 3×10⁻³ and none at 2×10⁻³.
 
+## 5n. Fixed sampler, D = 17, d = 8 (2026-12-11 to 12-13)
+
+- **Sampler bug.** `zdsim.FrameSim._rand_nonid` stacked on axis 1, so 4% of DEP1 and 0.4% of DEP2 hits were the identity
+  (since 18be38c). Fixed (axis = -1). Host / CSUM runs made before saw p_eff = 0.977 p.
+- **Fits** (`scratchpad/poisson_fits.py`): Poisson, p_L = A x^n (1 + B x), x = p / p_th, A per CSUM / memory, p_th and B shared.
+  Every file, including the fixed-sampler D = 15 / 17 run (`runkit/d17.py`, `runs/surface/d17_fixed_20261212`, 66 chunks of
+  1e4). Old runs enter at 0.977 p, so p_th is nominal. B is capped at 10, because the D >= 9 and D >= 13 sets otherwise run to
+  A -> 0. Fits are alld7 (the footprint fit), alld9, p3d9 and hi13; `FITS_X_B0` holds the same sets refitted at B = 0 (the bound).
+- **D = 17 test.** The counts are 0.55-1.10x of the fits without them, and 1.06-2.1x the old D = 7-11 central fit.
+- **Footprint** (`t_staging.py`). All four fits give D = 21/25/17/15/21/19, so 1e-3 / 1e-10 needs 8,640 q. Headroom on A is
+  4.5-5.4x; under B = 0 it is 1.5x. The B = 0 fits give 21/27/19/17/23/19.
+- **Attempts** include `att_fix`. Cultivation acceptance drops 0.2875 -> 0.2836 and escape keep per cut is the fixed / old ratio
+  on the same seeds (`runs/surface/fixesc_d4_20261212`), so 554 -> 577 at 1e-3. At low p the log of the factor is scaled by
+  p / 1e-3. Failures at cut 7 are 9 fixed vs 16 old.
+- **d = 8** (`runkit/d8.py`, `runs/surface/d8_runkit_20261212`, old sampler like its d = 4 reference). At D >= 9 the correlated
+  CSUM is 1.15 +- 0.07x d = 4 and the host 0.88 +- 0.12x. The escape at 1e-3, cut 7 keeps 0.82x as many states (about 20% more
+  attempts) and fails at 7.3e-5 vs 1.4e-4.
+
 ## 6. Open / next
 Potential future work (2026-12-01, not needed for the record): (a) a small-D end-to-end check of the footprint composition
 (cultivation → escape → host → [[7,1,3]] in one simulation at D = 5–7, p ≈ 2–3×10⁻³); (b) biased Z_{2^k} noise (errors weighted
