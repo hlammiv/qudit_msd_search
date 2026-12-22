@@ -50,8 +50,8 @@ XMAX, YMIN, YMAX = 2e8, 0.45, 1.70
 fig = plt.figure(figsize=(7.0, 2.8))
 ax = fig.add_axes([0.065, 0.135, 0.925, 0.845])
 ax.set_xscale("log"); ax.set_xlim(8, XMAX); ax.set_ylim(YMIN, YMAX)
-ax.axvspan(8, 200, ymin=0, ymax=(1 - YMIN) / (YMAX - YMIN), color=BLUE, alpha=0.07, lw=0)
-ax.text(200 / 1.15, YMIN + 0.015, "factory size", color=BLUE, fontsize=6.5, ha="right", va="bottom")
+ax.axvspan(8, 2000, ymin=0, ymax=(1 - YMIN) / (YMAX - YMIN), color=BLUE, alpha=0.07, lw=0)
+ax.text(2000 / 1.15, YMIN + 0.015, "factory size", color=BLUE, fontsize=6.5, ha="right", va="bottom")
 ax.axhline(1, color=INK, lw=0.5, ls=(0, (4, 2)), zorder=0)
 L = lambda xs: ([x[-2] for x in xs], [x[-1] for x in xs])
 
