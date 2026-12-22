@@ -1,0 +1,22 @@
+{
+  "source": "TaskA_Summary.pdf, Nov 4 2026",
+  "note": "zero failed outputs at every point; upper is the 95% upper bound on the output error",
+  "thresholds": [
+    {"code": "[[296,65,6]]_19", "rigorous": 0.0361, "sampled_above": 0.0346},
+    {"code": "[[424,105,6]]_23", "rigorous": 0.0270, "sampled_above": 0.0243},
+    {"code": "[[666,175,6]]_29", "rigorous": 0.0185, "sampled_above": 0.0155},
+    {"code": "[[766,195,6]]_31", "rigorous": 0.0164, "sampled_above": 0.0135},
+    {"code": "[[1756,260,7]]_7", "rigorous": 0.0034, "sampled_above": 0.0070},
+    {"code": "[[1746,270,7]]_7", "rigorous": 0.0034, "sampled_above": 0.0070}
+  ],
+  "points": [
+    {"code": "[[1756,260,7]]_7", "eps": 0.002, "shots": 1e6, "accepted": 29689, "failures": 0, "upper": 3.9e-7},
+    {"code": "[[1756,260,7]]_7", "eps": 0.003, "shots": 4e6, "accepted": 20329, "failures": 0, "upper": 5.7e-7},
+    {"code": "[[1756,260,7]]_7", "eps": 0.005, "shots": 1e7, "accepted": 1513, "failures": 0, "upper": 7.6e-6},
+    {"code": "[[1756,260,7]]_7", "eps": 0.007, "shots": 5e7, "accepted": 228, "failures": 0, "upper": 5.1e-5},
+    {"code": "[[1746,270,7]]_7", "eps": 0.002, "shots": 1e6, "accepted": 30317, "failures": 0, "upper": 3.7e-7},
+    {"code": "[[1746,270,7]]_7", "eps": 0.003, "shots": 4e6, "accepted": 20969, "failures": 0, "upper": 5.3e-7},
+    {"code": "[[1746,270,7]]_7", "eps": 0.005, "shots": 1e7, "accepted": 1590, "failures": 0, "upper": 7.0e-6},
+    {"code": "[[1746,270,7]]_7", "eps": 0.007, "shots": 5e7, "accepted": 246, "failures": 0, "upper": 4.5e-5}
+  ]
+}
