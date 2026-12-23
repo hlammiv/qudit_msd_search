@@ -49,7 +49,7 @@ Source documents: `COVERAGE.md`, `WEIGHTED_SUPPORTS.md`, `CERTIFY_P7.md`, `PERFO
   plus an explicit weight-22 word). Output set = the full zero set of a cubic; distance follows from a one-line
   theorem (g*e lies in RM_11(29,4), distance 22), no scan needed (`LEVEL_SETS.md`, 2026-10-31;
   catalog `imported-p11-n13332-k1309-c7aae3253e15`). Built at p = 17: [[78455,5066,>=68]]_17,
-  gamma <= 0.649 (proved); at p = 19 a quartic gives [[123284,7037,>=57]]_19, gamma <= 0.708 (proved); at p = 23 a cubic gives [[267467,12374,>=138]]_23, gamma <= 0.624 (proved); p = 29 [[682660,24621,232]]_29 gamma = 0.610 (d exact) and p = 31 [[893420,30101,248]]_31 gamma = 0.615 (d exact) (proved 2026-11-04). Cost caveat: against the RS family the level-set codes save
+  gamma <= 0.649 (proved); at p = 19 a quartic gives [[123284,7037,>=72]]_19, gamma <= 0.670 (proved); at p = 23 a cubic gives [[267467,12374,>=138]]_23, gamma <= 0.624 (proved); p = 29 [[682660,24621,232]]_29 gamma = 0.610 (d exact) and p = 31 [[893420,30101,248]]_31 gamma = 0.615 (d exact) (proved 2026-11-04). Cost caveat: against the RS family the level-set codes save
   1.1-1.2x at p = 11 and nothing at p = 17, 19 for targets 1e-30; they pay only from 1e-60 (p = 11) or
   1e-100 to 1e-150 (p = 17, 19), because acceptance (1-eps)^n forces eps ~ 1e-5 (`LEVEL_SETS.md`).
 
@@ -61,7 +61,7 @@ Source documents: `COVERAGE.md`, `WEIGHTED_SUPPORTS.md`, `CERTIFY_P7.md`, `PERFO
   referenced paper has a gamma < 1 code at p = 7 (`WEIGHTED_SUPPORTS.md`, "Result").
 - **The m = 2 line-spread ladder**: [[237,52,6]]_17 gamma 0.847 (330x smaller than the paper's analytic
   [[77540,5981,15]]_17), [[296,65,6]]_19 0.846, [[424,105,6]]_23 0.779, [[666,175,6]]_29 0.746,
-  [[766,195,>=6]]_31 <= 0.763 (0.703 if d = 7) (`COVERAGE.md`, `CERTIFY_P7.md`).
+  [[766,195,7]]_31 0.703 (`COVERAGE.md`, `CERTIFY_P7.md`).
 - **Reed-Solomon family p >= 23, closed form** d = r_max - k + 2, A_d = C(n,d)(p-1): min-gamma member
   from [[18,5,4]]_23 (0.924) to [[73,24,9]]_97 (0.506), n <= 73; 329 (p, k) members at primes 5..97 with
   exact thresholds (`runs/coverage/rs_family_all.json`, `SMALL_CODES.md`).
@@ -100,7 +100,7 @@ in code (`CATALOG.md`). p = 3 is included for completeness (gamma > 1, the paper
 | 19 | [[296,65,6]]_19 (was [[293,68,5]]_19, 0.908) | 0.846 | no weight <= 5 (MITM) + explicit weight-6 line word | punctured RM, m = 2 line-spread sweep | `imported-p19-n296-k65-211e1fbb4b1a` (older: `new-p19-d5`) | `runs/m2_line_sweep/p19_k65.jsonl` |
 | 23 | [[424,105,6]]_23 (also [[429,100,6]]_23, 0.813); RS [[18,5,4]]_23 0.924 | 0.779 | no weight <= 5 (MITM, 1 h) + explicit weight-6 line word | m = 2 line-spread sweep | `imported-p23-n424-k105-9d5204d5ccf4` | `runs/m2_line_sweep/local/p23_k105_certified.jsonl` |
 | 29 | [[666,175,6]]_29; RS [[22,7,4]]_29 0.826 | 0.746 | no weight <= 5 (MITM, 86 142 s at 4 throttled threads) + explicit weight-6 line word | m = 2 line-spread sweep | `imported-p29-n666-k175-4f8ad426d19b` | `runs/certify/p29_k175_certified.jsonl`, `p29_k175_bundle.json` |
-| 31 | **[[766,195,>=6]]_31** (PARTIAL: d = 6 or 7); RS [[25,6,5]]_31 0.887 | **<= 0.763 (0.703 if d = 7)** | lower bound 6: no weight <= 5 (MITM, 27 920 s, indexed kernels); upper bound 7: no line word below weight 7, explicit weight-7 line word; weight-6 exclusion (~4e14 probes) out of reach | m = 2 line-spread sweep | `imported-p31-n766-k195-8cc6fbf9e4da` (status `partial`) | `runs/certify/p31_k195_certified.jsonl`, `p31_k195_bundle.json` |
+| 31 | **[[766,195,7]]_31**; RS [[25,6,5]]_31 0.887 | **0.703** | lower bound 6: no weight <= 5 (MITM, 27 920 s, indexed kernels); upper bound 7: no line word below weight 7, explicit weight-7 line word; no weight 6: 3+3 bucket MITM over all 993 projective buckets (2026-12-09, scratchpad/p31_distance/) | m = 2 line-spread sweep | `imported-p31-n766-k195-8cc6fbf9e4da` (status `confirmed`) | `runs/certify/p31_k195_certified.jsonl`, `p31_k195_bundle.json` |
 | 37 | [[29,8,5]]_37 | 0.800 | exact, MITM; eps* = 0.383 | RS (m = 1) | `imported-p37-n29-k8-98fc2b500b10` | `runs/coverage/rs_family_p23_97.json` |
 | 41 | [[31,10,5]]_41 | 0.703 | exact, MITM; eps* = 0.371 | RS | `imported-p41-n31-k10-3defb2a31a1f` | same |
 | 43 | [[34,9,6]]_43 | 0.742 | closed-form MDS (MITM tables scale as (p-1)^3: infeasible from here) | RS | `imported-p43-n34-k9-3ca915a0fe45` | same |
@@ -325,7 +325,7 @@ block sizes.
 | 19 | Manhattan | 0.967 | 121470 | [[296,65,6]]_19 | 0.846 | 296 |
 | 23 | [[17,6,3]]_23 (RS) | 0.948 | 17 | [[424,105,6]]_23 (m = 2); RS [[18,5,4]]_23 0.924 | 0.779 | 424 |
 | 29 | (RS family cited) | | | [[666,175,6]]_29; RS 0.826 | 0.746 | 666 |
-| 31 | (RS family cited) | | | [[766,195,>=6]]_31; RS 0.887 | <= 0.763 | 766 |
+| 31 | (RS family cited) | | | [[766,195,7]]_31; RS 0.887 | 0.703 | 766 |
 | 37-97 | (RS family cited, not tabulated) | | | RS min-gamma member | 0.800 -> 0.506 | 29 -> 73 |
 
 (COVERAGE.md's comparison table was brought in line with its per-prime table on 2026-10-31.)
@@ -377,8 +377,7 @@ n ~ 10^7; from p = 23 the RS family is the whole story.
   numbers the paper quotes, threshold by bisection; guide II: Task A thresholds of the large codes by sampling
   (bisection on a cheap code first), Task B within-block independence and the two-round experiment, Task C
   biased noise. Deliverables not yet returned.
-- **Exact d of [[766,195,>=6]]_31**: needs a weight-6 exclusion of ~4e14 probes (2+4), out of reach; gamma is
-  0.763 or 0.703.
+- **Exact d of [[766,195,7]]_31**: closed 2026-12-09 (no weight 6 by a 3+3 bucket MITM, weight-7 line witness).
 - **p = 13 [[143,26,5]]_13 prediction** (gamma 1.059): unrealised; 600 + 3000 trials at k = 26 give d = 4 and the
   arc-climb / cap-set / near-cap samplers stall at k = 15 at p = 13.
 - **Weight-8 words of RM_7(20,4)** (theory; needed only for d = 9 certificates, which also need a 4+4 kernel);

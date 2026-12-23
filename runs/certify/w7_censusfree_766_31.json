@@ -1,0 +1,12 @@
+{
+ "code": "766_31",
+ "p": 31,
+ "n": 766,
+ "k": 195,
+ "d": 7,
+ "census": null,
+ "L_7_bound": 896090844272893200,
+ "A_7_bound": 896090844272893200,
+ "threshold_census_free": 0.02093432760417086,
+ "distance": "d = 7: scratchpad/p31_distance/ (no weight 6, weight-7 witness), catalog imported-p31-n766-k195-8cc6fbf9e4da"
+}

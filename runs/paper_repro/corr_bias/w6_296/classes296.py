@@ -1,9 +1,10 @@
 """Weight-6 classes of [[296,65,6]]_19 from complete w6_bucket logs (circuits), with coefficient vectors and
 outputs flipped; then Table bias ratios exactly as runs/paper_repro/corr_bias/bias_table.py."""
+import os as _os; ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))  # repo root
 import sys, json, itertools, numpy as np, galois, glob, math
-sys.path.insert(0, "/home/hlamm/Desktop/QC/prime_msd/runs/paper_repro/corr_bias")
+sys.path.insert(0, ROOT + "/runs/paper_repro/corr_bias")
 W = sys.argv[1]
-z = np.load("/home/hlamm/Desktop/QC/prime_msd/runs/paper_repro/mc/work/runs/certify/mc_mats_296_19.npz")
+z = np.load(ROOT + "/runs/paper_repro/mc/work/runs/certify/mc_mats_296_19.npz")
 p = int(z["p"]); GF = galois.GF(p); H1 = GF(z["H1"] % p); n = H1.shape[1]; k = H1.shape[0]
 rows = open(f"{W}/p19_k65_G0.txt").read().split("\n")[1:]
 G0 = GF(np.array([list(map(int, r.split())) for r in rows if r.strip()]))

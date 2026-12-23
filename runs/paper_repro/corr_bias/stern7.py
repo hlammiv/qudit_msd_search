@@ -9,10 +9,11 @@ usage: stern7.py SEED_DRAW ITERS OUT.json [RNGSEED] [ELL]"""
 import sys, os, json, time, numpy as np
 from numba import njit
 from qmsd.weighted import weighted_support, quadric, class_points, weighted_code
+import os as _os; ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../.."))  # repo root
 draw, iters, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 rseed = int(sys.argv[4]) if len(sys.argv) > 4 else 1; ell = int(sys.argv[5]) if len(sys.argv) > 5 else 7
 p, m, r, k = 7, 4, 7, 270
-rec = json.load(open(f"/home/hlamm/Desktop/QC/prime_msd/runs/certify/p7_k{k}_seed{draw}.json") if os.path.exists(f"/home/hlamm/Desktop/QC/prime_msd/runs/certify/p7_k{k}_seed{draw}.json") else open(f"p7_k{k}_seed{draw}.json"))
+rec = json.load(open(f"{ROOT}/runs/certify/p7_k{k}_seed{draw}.json") if os.path.exists(f"{ROOT}/runs/certify/p7_k{k}_seed{draw}.json") else open(f"p7_k{k}_seed{draw}.json"))
 GX, X, mu = weighted_support(p, m, quadric(p, m, (1, 1, 1, 1)), r)
 cols = rec["cols_in_X"]; cset = set(class_points(mu, p, 1))
 G0, H1, coeffs = weighted_code(GX, mu, cols, p)
@@ -122,7 +123,7 @@ for (s_, c_), v in found.items():
 res = {"draw_seed": draw, "rng_seed": rseed, "ell": ell, "iters": iters, "block_shape": list(Gc.shape), "classes_found": len(found),
        "last_new_iter": max([f["iter"] for f in found.values()] or [0]), "per_output": po.tolist(),
        "classes": [{"supp": list(a), "coef": list(b), **v} for (a, b), v in sorted(found.items())]}
-cen = "/home/hlamm/Desktop/QC/prime_msd/runs/certify/census7_k270_seed%d.json" % draw
+cen = ROOT + "/runs/certify/census7_k270_seed%d.json" % draw
 if os.path.exists(cen):
     cc = json.load(open(cen)); res["census_classes"] = cc["weight7_block_classes"]; res["per_output_matches_census"] = cc["per_output"] == res["per_output"]
 json.dump(res, open(out, "w"), indent=1); print({k_: v for k_, v in res.items() if k_ not in ("classes", "per_output")})

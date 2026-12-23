@@ -1,6 +1,7 @@
 """Merge stern7 checkpoint/output files for one draw; compare with the exhaustive census (counts + per-output).
 usage: python merge_stern.py DRAW OUT.json FILES..."""
 import sys, json, numpy as np
+import os as _os; ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../.."))  # repo root
 draw, out, files = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
 found, iters, first = {}, 0, []
 for f in files:
@@ -16,7 +17,7 @@ res = {"draw_seed": draw, "total_iterations": iters, "runs": len(files), "classe
        "classes_found_by_every_run": sum(c["runs"] == len(files) for c in cl), "outputs_hist": {}, "classes": cl}
 for c in cl: res["outputs_hist"][c["outputs"]] = res["outputs_hist"].get(c["outputs"], 0) + 1
 try:
-    cen = json.load(open(f"/home/hlamm/Desktop/QC/prime_msd/runs/certify/census7_k270_seed{draw}.json"))
+    cen = json.load(open(f"{ROOT}/runs/certify/census7_k270_seed{draw}.json"))
     res["census_classes"] = cen["weight7_block_classes"]
     res["L7_from_list"] = sum(c["outputs"] for c in cl) * 6 / 270; res["L7_census"] = cen["L7_block_per_output_mean"]
 except FileNotFoundError:

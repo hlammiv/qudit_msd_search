@@ -1,0 +1,15 @@
+{
+ "code": "296_19",
+ "p": 19,
+ "n": 296,
+ "k": 65,
+ "buckets_done": 381,
+ "buckets": 381,
+ "complete": true,
+ "weight6_supports": 7435,
+ "A_6": 133830,
+ "L_6_per_output": 15064.338461538462,
+ "threshold_census": 0.03607286266401408,
+ "threshold_census_free": 0.035956524020263114,
+ "source": "runs/paper_repro/corr_bias/w6_296/"
+}

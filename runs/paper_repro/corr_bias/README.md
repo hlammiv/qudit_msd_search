@@ -1,7 +1,7 @@
-# Reproduction: "Correlated outputs ..." and "Biased and dephasing noise" (Table VIII)
+# Reproduction: correlated outputs (table `tab:corr`) and biased and dephasing noise (table `tab:bias`)
 
-Paper draft: `paper_aanha/overleaf/main.tex`, lines ~436-466. Run from this directory with
-`PYTHONPATH=/home/hlamm/Desktop/QC/prime_msd:. OMP_NUM_THREADS=1 nice -n 19 python3 <script>`.
+Run from this directory with
+`PYTHONPATH=../../..:. OMP_NUM_THREADS=1 nice -n 19 python3 <script>`.
 Code ids as in `docs/aanha_mc_guide2/make_figures.py`: [[99,22,3]]_11 = imported-p11-n99-k22-1a07d37d9bc4,
 [[10,1,4]]_11 = imported-p11-n10-k1-d1a8e54e759e, [[111,10,6]]_11 = imported-p11-n111-k10-51e7da182d60.
 
@@ -18,8 +18,12 @@ Code ids as in `docs/aanha_mc_guide2/make_figures.py`: [[99,22,3]]_11 = imported
 | w111.py | w111.json | [[111,10,6]]_11: weight-6 classes; +-1 classes at w=6,7,8; equal-coefficient classes at w=9 |
 | stern7.py | stern_ckpt/, stern7_d{19,407}.json | randomized Stern list of weight-7 class-block words of the two [[1746,270,7]]_7 draws (run on lenore, 3x20000 iterations per draw) |
 | merge_stern.py | stern7_d19.json, stern7_d407.json | merge + check vs exhaustive census (draw 19: 46 classes, L7 = 193.2) |
-| bias_table.py | bias_table.json (draw 19), bias_table_d407.json | Table VIII ratios (pair, single-power, dephasing) for every a0 |
+| bias_table.py | bias_table.json (draw 19), bias_table_d407.json | `tab:bias` ratios (pair, single-power, dephasing) for every a0 |
 
 Findings are summarised in the report to the caller (not repeated here). Key caveat: the census numbers in the
 paper (46 weight-7 classes, L7 = 193) belong to sweep draw seed 19; `runs/certify/mc_mats_1746.npz` (the sampling
-runs of Table VII) is draw seed 407, a different [[1746,270,7]]_7 with fewer weight-7 classes (see stern7_d407.json).
+runs of `tab:mc`) is draw seed 407, a different [[1746,270,7]]_7 with fewer weight-7 classes (see stern7_d407.json).
+
+| w6_296/classes296.py | w6_296/bias296.json | [[296,65,6]]_19: all 7435 weight-6 classes from the complete 381-bucket `w6_bucket` census (`w6_logs.tar.xz`), A_6 = 133830, L_6 = 15064.3, `tab:bias` row; reads `mc/work/runs/certify/mc_mats_296_19.npz`, rebuilt by `mc/mc_m2_mats.py` |
+
+Table `tab:corr` uses seed 1 for the block statistics (26 contributing blocks, largest share 6.3 %); seeds 2 and 3 give 32 / 8.9 % and 27 / 6.3 %.

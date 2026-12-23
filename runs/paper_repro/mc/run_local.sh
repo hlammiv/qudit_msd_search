@@ -1,7 +1,7 @@
 #!/bin/bash
 # local launcher (max 4 concurrent slots); each slot runs its jobs sequentially
-D=/home/hlamm/Desktop/QC/prime_msd/runs/paper_repro/mc
-export OMP_NUM_THREADS=1 PYTHONPATH=/home/hlamm/Desktop/QC/prime_msd
+D=$(cd "$(dirname "$0")" && pwd)
+export OMP_NUM_THREADS=1 PYTHONPATH=$D/../../..
 ulimit -v 2000000
 S="nice -n 19 python -u $D/mc_sparse_oneside.py"
 cd $D/work

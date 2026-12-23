@@ -5,7 +5,8 @@ orthogonality; and that every weight-7 class of runs/paper_repro/corr_bias/stern
 and fails exactly the recorded number of outputs.  Writes mc_mats_1746s19.npz next to this script."""
 import json, os, numpy as np, galois
 from qmsd.weighted import weighted_support, quadric, weighted_code, class_points
-R = "/home/hlamm/Desktop/QC/prime_msd/"; D = os.path.dirname(os.path.abspath(__file__)); p = 7; GF = galois.GF(p)
+import os as _os; ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../.."))  # repo root
+R = ROOT + "/"; D = os.path.dirname(os.path.abspath(__file__)); p = 7; GF = galois.GF(p)
 GX, X, mu = weighted_support(7, 4, quadric(7, 4, (1, 1, 1, 1)), 7)
 def build(rec):
     cols = json.load(open(R + rec))["cols_in_X"]; G0, H1, coef = weighted_code(GX, mu, cols, 7)

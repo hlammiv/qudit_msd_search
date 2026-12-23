@@ -1,9 +1,9 @@
-# paper_repro/misc — reproduction of three numbers in paper_aanha/overleaf/main.tex (2026-12-10)
+# paper_repro/misc — reproduction of individual numbers in the paper
 
-Run with `PYTHONPATH=/home/hlamm/Desktop/QC/prime_msd:.` from this directory; all local jobs used
-`nice -n 19`, `OMP_NUM_THREADS=1`, `ulimit -v 3000000`. The paper was not edited.
+Run with `PYTHONPATH=../../..:.` from this directory; all local jobs used
+`nice -n 19`, `OMP_NUM_THREADS=1`, `ulimit -v 3000000`.
 
-## (1) Table `tab:lowAd`, [[215,28,5]]_3: A_5 = 1104 (Ref.) -> 948 (this work) by a swap hill climb
+## (1) Table `tab:lowAd`, [[215,28,5]]_3: A_5 = 1104 (Ref.) -> 720 (this work) by a swap hill climb
 
 Code: punctured RM_3(r=3, m=5), puncture set S (|S| = 28), dual RM_3(6,5); reference S from `qmsd.oracle`.
 
@@ -25,8 +25,7 @@ minutes: certified states along the way 1104 -> 992 -> 976 -> 900 -> 878 -> ... 
 **A_5 = 720** (`best_215_28_5.json`): full rank, n=215, k=28, weights 1-4 = 0, A_5 = 720 by the full MITM
 (`cert_best.json`), mindist d = 5, and structured_ad(jmax=4) = 720 (452 + 254 + 14 by span dim; `struct_best.json`),
 so the span-5 tail is empty. A certified set with A_5 = 900 (<= 948) is `near948_215_28_5.json` / `cert_near948.json`.
-The exact value 948 itself cannot be reproduced (the original set is lost); it is consistent with an early stopping point
-of such a climb. Caveat: without a whole-code weight<=4 check the climb reaches A_5 = 946 at d = 4 (run1_noj4check).
+Caveat: without a whole-code weight<=4 check the climb reaches A_5 = 946 at d = 4 (run1_noj4check).
 
 ## (2) Weight-8 capture-recapture for [[1746,270,7]]_7
 
@@ -41,12 +40,15 @@ Two sets of 14 searches (seeds 1001-1014, 2001-2014) ran on lenore (`~/paper_rep
 `isd8/capture_recapture.py` -> `isd8/capture_recapture.json`; `isd8/incidence_estimators.py` -> M0 MLE, Chao2,
 random 14/14 splits (`isd8/incidence_estimators.json`). Per-search word lists: `isd8/out/s*.json`.
 
-**Result (draw seed 19).** Both sets found all 46 weight-7 classes (identical to stern7_d19.json); no word of weight <= 6.
-47,600 iterations per set. Weight 8: n1 = 3859, n2 = 3941, m = 1977 -> N8 = 7,693 +- 85 (Lincoln-Petersen; Chapman 7,692);
-5,823 distinct. 28-occasion M0 MLE 7,753 (95% CI 7,619-7,892); Chao2 7,675; random 14/14 splits 7,737 +- 48.
-Random-code law E8 = 7,904. The paper's 7,930 +- 100 (n1 3944, n2 3456, m 1718) is internally consistent arithmetic,
-but this rerun gives ~7,700-7,750, i.e. ~2-3 % below the law, and 7,930 lies just above our 95 % interval (~1.8 sigma from
-the LP value).
+**Result (draw seed 19), one set of 28 searches.** Both halves found all 46 weight-7 classes (identical to stern7_d19.json);
+no word of weight <= 6. Weight 8 within this set: n1 = 3859, n2 = 3941, m = 1977 -> N8 = 7,693 +- 85; 5,823 distinct.
+Random-code law E8 = 7,904.
+
+**Pooled result (the paper's numbers).** `isd8/pool_two_searches.py out ../../../stern_p7_w8` (from `misc/`: `cd isd8` first) pools these 5,823 classes with a second,
+independent set of 28 Stern searches (`runs/stern_p7_w8/stern_w8_seed{1..28}.json`; full-code
+coordinates, mapped to class-block columns with `class_cols` of block1746.npz and checked against H): both sets contain all
+46 weight-7 classes; weight 8: n1 = 5823, n2 = 5682, m = 4188 -> N8 = 7,900 +- 33 (Chapman), 7,317 distinct, 3 classes with
+all coefficients equal -> `isd8/pool_two_searches.json`.
 
 No exact weight-8 count of this code exists in the repo: WEIGHTED_SUPPORTS.md only has the proved upper bound
 N_8 <= 9.46e16 (block words <= 6 C(402,8), plus line and RM(20,4) completions); A_8(RM_7(20,4)) = 436 272 744 600 is
@@ -59,3 +61,13 @@ the count for the RM code, not for this code. Note the census counts block words
 **Result.** Exact P_acc = 0.9417230 (engine record imported-p7-n6-k1, confirmed by brute force over F_7^6).
 At 2e6 shots sigma = sqrt(P(1-P)/N) = 1.66e-4, so 0.94190 is +1.07 sigma: consistent. Independent numpy MC of the same
 code-capacity model, 10 seeds x 2e6: mean 0.941758, seed-to-seed sd 1.71e-4 (range 0.94140-0.94198).
+
+## (4) Proven thresholds of the m = 2 codes in `tab:mc`
+
+`m2_thresholds.py` (run from the repo root) -> `runs/certify/w6_census_296_19.json` (exact weight-6 census of
+[[296,65,6]]_19: threshold 3.607 %, census-free 3.596 %) and `runs/certify/w7_censusfree_766_31.json` ([[766,195,7]]_31,
+census-free bound C(n,7)(p-1): 2.093 %). [[424,105,6]]_23 and [[666,175,6]]_29 are in `runs/certify/w6_census_*.json`.
+
+## (5) Level-set reductions (`tab:levelsets`)
+
+`levelset_cost/ls_all.py` -> `levelset_cost/ls_{11,13,17,19,23,29,31}.json`.

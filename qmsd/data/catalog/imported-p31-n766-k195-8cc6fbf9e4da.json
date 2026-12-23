@@ -4,14 +4,14 @@
   "artifact_id": "imported-p31-n766-k195-8cc6fbf9e4da",
   "certificate": {
     "date": "2026-10-31",
-    "exact": false,
-    "lower_bound": 6,
-    "lower_method": "no weight <= 5 on the full code: serial numba MITM d <= 4 + thread-parallel 2+3 weight-5 scan (indexed kernels, 27920 s at 4 throttled threads on lenore); no line-supported word of weight <= 6 (exact per-line MITM over all 992 lines)",
+    "exact": true,
+    "lower_bound": 7,
+    "lower_method": "no weight <= 5 on the full code: serial numba MITM d <= 4 + thread-parallel 2+3 weight-5 scan (indexed kernels, 27920 s at 4 throttled threads on lenore); no line-supported word of weight <= 6 (exact per-line MITM over all 992 lines); no weight 6 anywhere: exhaustive 3+3 meet-in-the-middle over all 993 projective buckets, 0 collisions (2026-12-09)",
     "machine": "lenore / local",
     "refuted": false,
     "stages": [],
     "upper_bound": 7,
-    "upper_method": "explicit line-supported weight-7 word (3+4 kernel on the most-punctured line, 14 outputs; line minimum weight = 21 - 14 = 7), verified against G0; d = 6 or 7 (an accidental non-line weight-6 word is not excluded: 2+4 exclusion ~4e14 probes)",
+    "upper_method": "explicit line-supported weight-7 word (3+4 kernel on the most-punctured line, 14 outputs; line minimum weight = 21 - 14 = 7), verified against G0",
     "witness": {
       "coefficients": [
         3,
@@ -32,7 +32,8 @@
         722
       ],
       "weight": 7
-    }
+    },
+    "date_exact": "2026-12-09"
   },
   "construction": {
     "family": "punctured_rm",
@@ -237,20 +238,20 @@
     ],
     "r": 19
   },
-  "d": 6,
-  "distance_evidence": "d >= 6 certified (no weight <= 5); d <= 7 by an explicit line word; exact value open",
+  "d": 7,
+  "distance_evidence": "d = 7 exact: no weight <= 5 (certificate.lower_method); no weight 6 by an exhaustive meet-in-the-middle collision search over all 993 projective buckets (scratchpad/p31_distance/w6_bucket.c, logs/: 0 collisions); weight-7 logical on a 14-output line (scratchpad/p31_distance/witness7.py)",
   "family": "imported explicit search",
-  "gamma_value": 0.7635972543604302,
+  "gamma_value": 0.7031067759428975,
   "geometry": {
     "line_distance": 7,
     "max_outputs_per_line": 14,
     "residual_checks": 15
   },
   "k": 195,
-  "label": "[[766,195,>=6]]_31",
+  "label": "[[766,195,7]]_31",
   "m": 2,
   "n": 766,
-  "note": "m = 2 line-spread sweep seed 0 (<= 14 outputs per line); first m = 2 code at p = 31 (RS family 0.887). d in {6, 7}: gamma <= 0.764, = 0.703 if d = 7.",
+  "note": "m = 2 line-spread sweep seed 0 (<= 14 outputs per line); first m = 2 code at p = 31 (RS family 0.887). d = 7 (commit 1c75aa4), gamma = 0.703.",
   "p": 31,
   "performance": {
     "acceptance_mc": null,
@@ -460,6 +461,6 @@
   "r": 19,
   "schema": "qmsd.catalog-record.v2",
   "source": "p31_k195_bundle.json",
-  "status": "partial",
+  "status": "confirmed",
   "w": null
 }

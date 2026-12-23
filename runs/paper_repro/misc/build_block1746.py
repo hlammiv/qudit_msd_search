@@ -3,9 +3,10 @@ import json, numpy as np, glob
 from qmsd.weighted import weighted_support, quadric, class_points
 from qmsd.structured_ad import _rank
 from qmsd.triorthogonal import shorten_matrix
+import os as _os; ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../.."))  # repo root
 p, m, r = 7, 4, 7
 rec = None
-for f in glob.glob("/home/hlamm/Desktop/QC/prime_msd/runs/weighted/plane_sweep/plane_sweep_k*.jsonl"):
+for f in glob.glob(ROOT + "/runs/weighted/plane_sweep/plane_sweep_k*.jsonl"):
     for l in open(f):
         if not l.strip(): continue
         rr = json.loads(l)
@@ -21,6 +22,6 @@ C = np.nonzero(is_class)[0]
 Gc = np.ascontiguousarray(G0[:, C]); Gc = Gc[[t for t in range(Gc.shape[0]) if Gc[t].any()]]
 rk = _rank(Gc.copy(), p)
 # cross-check against the stored MC matrices
-z = np.load("/home/hlamm/Desktop/QC/prime_msd/runs/certify/mc_mats_1746.npz")
+z = np.load(ROOT + "/runs/certify/mc_mats_1746.npz")
 print("n_full", n, "G0", G0.shape, "rank G0", _rank(G0.copy(), p), "mc G0", z["G0"].shape, "block", Gc.shape, "rank", rk)
 np.savez_compressed("block1746.npz", H=Gc, p=p, rank=rk, class_cols=C, n_full=n)
