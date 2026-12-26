@@ -27,3 +27,5 @@ runs of `tab:mc`) is draw seed 407, a different [[1746,270,7]]_7 with fewer weig
 | w6_296/classes296.py | w6_296/bias296.json | [[296,65,6]]_19: all 7435 weight-6 classes from the complete 381-bucket `w6_bucket` census (`w6_logs.tar.xz`), A_6 = 133830, L_6 = 15064.3, `tab:bias` row; reads `mc/work/runs/certify/mc_mats_296_19.npz`, rebuilt by `mc/mc_m2_mats.py` |
 
 Table `tab:corr` uses seed 1 for the block statistics (26 contributing blocks, largest share 6.3 %); seeds 2 and 3 give 32 / 8.9 % and 27 / 6.3 %.
+
+`bias_paired.py` -> `bias_paired.json`: `tab:bias` columns for the paired-cap codes [[592,94,8]]_7, [[596,90,8]]_7, [[606,80,8]]_7 from their complete weight-8 lists (rebuilt as in `scratchpad/census_paired_w8.py` with the exact part (ii) of `runs/weighted/mitm44/`); reproduces A_8 and L_8 of the paired-cap table; counts of +-c classes; single-power columns in two sign conventions for the U^{-1} hyperplane. Run from the repository root with `PYTHONPATH=.` (17 s)

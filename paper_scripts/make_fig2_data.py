@@ -15,7 +15,7 @@ c = json.load(open("runs/weighted/pc_census_w8_Y47a_exact.json")); assert c["par
 paired = RigorousBoundCurve("[[592,94,8]]_7", 7, c["n"], c["k"], 8, float(c["L8_found"]), int(c["A8_found"]),
                             heavier=heavier_bounds(343 - c["k"] // 2, c["dprime_words"]))
 out = {}
-targets = [10.0 ** -t for t in np.arange(6, 40.01, 1.0)]
+targets = [10.0 ** -t for t in np.arange(6, 42.01, 1.0)]
 for eps0 in (1e-2, 1e-3):
     rows = []
     for t in targets:

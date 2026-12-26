@@ -1,0 +1,370 @@
+{
+ "columns": "as bias_table.py / tab:bias: ratio of the leading-order eps_out to the uniform model; 'ratios' = same power distribution on every qudit, 'ratios_conj' = power negated on x1 = 6",
+ "codes": {
+  "[[592,94,8]]_7": {
+   "n": 592,
+   "k": 94,
+   "d": 8,
+   "cap_points": 47,
+   "cap_file": "runs/weighted/grow_Y47_a.json",
+   "exact_part_ii_file": "runs/weighted/mitm44/v2_dpp_Y47a.json",
+   "weight4_words_of_shortened_RM53": 1860,
+   "weight8_words_of_shortened_RM63": 289,
+   "weight8_classes": 3002,
+   "logical_classes": 3002,
+   "classes_by_type": {
+    "i-paired": 1860,
+    "i-cross": 564,
+    "ii": 578
+   },
+   "pm1_form_classes": 1388,
+   "pm1_form_logical_classes": 1388,
+   "pm1_form_by_type": {
+    "i-paired": 260,
+    "i-cross": 564,
+    "ii": 564
+   },
+   "equal_coefficient_classes": 0,
+   "pm1_share_of_L8": 0.09523143029098492,
+   "A8": 18012,
+   "L8": 9120.893617021276,
+   "A8_tableIV": 18012,
+   "L8_tableIV": 9120.9,
+   "reproduces_tableIV": true,
+   "d_eff_pair_b1": 8,
+   "ratios": {
+    "a0=1": {
+     "pair b=0.5": 9.910953005375351,
+     "single b=0.5": 0.4867202152469875,
+     "pair b=0.9": 120.37663317731379,
+     "single b=0.9": 0.003072639496549867,
+     "pair b=1.0": 208.27113804638861,
+     "single b=1.0": 0.0,
+     "dephasing": 9.718024312227787
+    },
+    "a0=2": {
+     "pair b=0.5": 9.910953005375351,
+     "single b=0.5": 0.4867202152469875,
+     "pair b=0.9": 120.37663317731379,
+     "single b=0.9": 0.003072639496549867,
+     "pair b=1.0": 208.27113804638861,
+     "single b=1.0": 0.0,
+     "dephasing": 9.718024312227787
+    },
+    "a0=3": {
+     "pair b=0.5": 9.910953005375353,
+     "single b=0.5": 0.4867202152469875,
+     "pair b=0.9": 120.3766331773138,
+     "single b=0.9": 0.003072639496549867,
+     "pair b=1.0": 208.27113804638861,
+     "single b=1.0": 0.0,
+     "dephasing": 9.718024312227787
+    }
+   },
+   "ratios_conj": {
+    "a0=1": {
+     "pair b=0.5": 9.910953005375351,
+     "single b=0.5": 141.0465130074644,
+     "pair b=0.9": 120.37663317731379,
+     "single b=0.9": 4978.687443242625,
+     "pair b=1.0": 208.27113804638861,
+     "single b=1.0": 9979.38320713278,
+     "dephasing": 9.718024312227787
+    },
+    "a0=2": {
+     "pair b=0.5": 9.910953005375351,
+     "single b=0.5": 141.0465130074644,
+     "pair b=0.9": 120.37663317731379,
+     "single b=0.9": 4978.687443242625,
+     "pair b=1.0": 208.27113804638861,
+     "single b=1.0": 9979.38320713278,
+     "dephasing": 9.718024312227787
+    },
+    "a0=3": {
+     "pair b=0.5": 9.910953005375353,
+     "single b=0.5": 141.0465130074644,
+     "pair b=0.9": 120.3766331773138,
+     "single b=0.9": 4978.687443242626,
+     "pair b=1.0": 208.27113804638861,
+     "single b=1.0": 9979.38320713278,
+     "dephasing": 9.718024312227787
+    }
+   },
+   "ratios_mult3": {
+    "a0=1": {
+     "pair b=0.5": 2.3433556954805987,
+     "single b=0.5": 0.46538971851514294,
+     "pair b=0.9": 29.824955212854633,
+     "single b=0.9": 0.0028692817561269046,
+     "pair b=1.0": 51.79229358825537,
+     "single b=1.0": 0.0,
+     "dephasing": 2.288285745045703
+    },
+    "pm1_form_logical_classes": 564
+   },
+   "ratios_mult5": {
+    "a0=1": {
+     "pair b=0.5": 2.3433556954805987,
+     "single b=0.5": 0.46538971851514294,
+     "pair b=0.9": 29.824955212854633,
+     "single b=0.9": 0.0028692817561269046,
+     "pair b=1.0": 51.79229358825537,
+     "single b=1.0": 0.0,
+     "dephasing": 2.288285745045703
+    },
+    "pm1_form_logical_classes": 564
+   },
+   "L8_times_dephasing_ratio": 88637.065919456,
+   "ratios_independent_of_a0": true,
+   "even_models_agree_in_both_conventions": true,
+   "seconds": 11.5
+  },
+  "[[596,90,8]]_7": {
+   "n": 596,
+   "k": 90,
+   "d": 8,
+   "cap_points": 45,
+   "cap_file": "runs/weighted/pc_smoke.json",
+   "exact_part_ii_file": "runs/weighted/mitm44/v2local_dpp_t45.json",
+   "weight4_words_of_shortened_RM53": 203,
+   "weight8_words_of_shortened_RM63": 215,
+   "weight8_classes": 1063,
+   "logical_classes": 1063,
+   "classes_by_type": {
+    "i-paired": 203,
+    "i-cross": 430,
+    "ii": 430
+   },
+   "pm1_form_classes": 1028,
+   "pm1_form_logical_classes": 1028,
+   "pm1_form_by_type": {
+    "i-paired": 168,
+    "i-cross": 430,
+    "ii": 430
+   },
+   "equal_coefficient_classes": 0,
+   "pm1_share_of_L8": 0.7077676385488538,
+   "A8": 6378,
+   "L8": 599.0666666666667,
+   "A8_tableIV": 6378,
+   "L8_tableIV": 599.1,
+   "reproduces_tableIV": true,
+   "d_eff_pair_b1": 8,
+   "ratios": {
+    "a0=1": {
+     "pair b=0.5": 61.111536348208794,
+     "single b=0.5": 2.2854692368685012,
+     "pair b=0.9": 891.5096988956751,
+     "single b=0.9": 0.021656115515246835,
+     "pair b=1.0": 1547.887825506369,
+     "single b=1.0": 0.0,
+     "dephasing": 59.2385503228959
+    },
+    "a0=2": {
+     "pair b=0.5": 61.111536348208794,
+     "single b=0.5": 2.2854692368685012,
+     "pair b=0.9": 891.5096988956751,
+     "single b=0.9": 0.021656115515246835,
+     "pair b=1.0": 1547.887825506369,
+     "single b=1.0": 0.0,
+     "dephasing": 59.2385503228959
+    },
+    "a0=3": {
+     "pair b=0.5": 61.111536348208794,
+     "single b=0.5": 2.2854692368685012,
+     "pair b=0.9": 891.5096988956751,
+     "single b=0.9": 0.021656115515246835,
+     "pair b=1.0": 1547.887825506369,
+     "single b=1.0": 0.0,
+     "dephasing": 59.2385503228959
+    }
+   },
+   "ratios_conj": {
+    "a0=1": {
+     "pair b=0.5": 61.111536348208794,
+     "single b=0.5": 1554.4123471581577,
+     "pair b=0.9": 891.5096988956751,
+     "single b=0.9": 57681.228761509075,
+     "pair b=1.0": 1547.887825506369,
+     "single b=1.0": 115700.2341420006,
+     "dephasing": 59.2385503228959
+    },
+    "a0=2": {
+     "pair b=0.5": 61.111536348208794,
+     "single b=0.5": 1554.4123471581577,
+     "pair b=0.9": 891.5096988956751,
+     "single b=0.9": 57681.228761509075,
+     "pair b=1.0": 1547.887825506369,
+     "single b=1.0": 115700.2341420006,
+     "dephasing": 59.2385503228959
+    },
+    "a0=3": {
+     "pair b=0.5": 61.111536348208794,
+     "single b=0.5": 1554.4123471581577,
+     "pair b=0.9": 891.5096988956751,
+     "single b=0.9": 57681.228761509075,
+     "pair b=1.0": 1547.887825506369,
+     "single b=1.0": 115700.2341420006,
+     "dephasing": 59.2385503228959
+    }
+   },
+   "ratios_mult3": {
+    "a0=1": {
+     "pair b=0.5": 24.87567987703117,
+     "single b=0.5": 2.302480073169416,
+     "pair b=0.9": 361.57535931198174,
+     "single b=0.9": 0.021926048330737614,
+     "pair b=1.0": 627.9167594035271,
+     "single b=1.0": 0.0,
+     "dephasing": 24.185980097442314
+    },
+    "pm1_form_logical_classes": 430
+   },
+   "ratios_mult5": {
+    "a0=1": {
+     "pair b=0.5": 24.87567987703117,
+     "single b=0.5": 2.3024800731694155,
+     "pair b=0.9": 361.57535931198174,
+     "single b=0.9": 0.021926048330737614,
+     "pair b=1.0": 627.9167594035271,
+     "single b=1.0": 0.0,
+     "dephasing": 24.185980097442318
+    },
+    "pm1_form_logical_classes": 430
+   },
+   "L8_times_dephasing_ratio": 35487.84088010284,
+   "ratios_independent_of_a0": true,
+   "even_models_agree_in_both_conventions": true,
+   "seconds": 4.2
+  },
+  "[[606,80,8]]_7": {
+   "n": 606,
+   "k": 80,
+   "d": 8,
+   "cap_points": 40,
+   "cap_file": "runs/weighted/pc_smoke.json",
+   "exact_part_ii_file": "runs/weighted/mitm44/v2local_dpp_t40.json",
+   "weight4_words_of_shortened_RM53": 120,
+   "weight8_words_of_shortened_RM63": 110,
+   "weight8_classes": 560,
+   "logical_classes": 560,
+   "classes_by_type": {
+    "i-paired": 120,
+    "i-cross": 220,
+    "ii": 220
+   },
+   "pm1_form_classes": 560,
+   "pm1_form_logical_classes": 560,
+   "pm1_form_by_type": {
+    "i-paired": 120,
+    "i-cross": 220,
+    "ii": 220
+   },
+   "equal_coefficient_classes": 0,
+   "pm1_share_of_L8": 1.0,
+   "A8": 3360,
+   "L8": 252.0,
+   "A8_tableIV": 3360,
+   "L8_tableIV": 252.0,
+   "reproduces_tableIV": true,
+   "d_eff_pair_b1": 8,
+   "ratios": {
+    "a0=1": {
+     "pair b=0.5": 85.3359374999999,
+     "single b=0.5": 3.1289062500000244,
+     "pair b=0.9": 1259.3399944600192,
+     "single b=0.9": 0.030502090000000592,
+     "pair b=1.0": 2187.000000000015,
+     "single b=1.0": 0.0,
+     "dephasing": 82.64014668367442
+    },
+    "a0=2": {
+     "pair b=0.5": 85.3359374999999,
+     "single b=0.5": 3.1289062500000244,
+     "pair b=0.9": 1259.3399944600192,
+     "single b=0.9": 0.030502090000000592,
+     "pair b=1.0": 2187.000000000015,
+     "single b=1.0": 0.0,
+     "dephasing": 82.64014668367442
+    },
+    "a0=3": {
+     "pair b=0.5": 85.3359374999999,
+     "single b=0.5": 3.1289062500000244,
+     "pair b=0.9": 1259.3399944600192,
+     "single b=0.9": 0.030502090000000592,
+     "pair b=1.0": 2187.000000000015,
+     "single b=1.0": 0.0,
+     "dephasing": 82.64014668367442
+    }
+   },
+   "ratios_conj": {
+    "a0=1": {
+     "pair b=0.5": 85.3359374999999,
+     "single b=0.5": 2279.9146205357047,
+     "pair b=0.9": 1259.3399944600192,
+     "single b=0.9": 84730.78246752897,
+     "pair b=1.0": 2187.000000000015,
+     "single b=1.0": 169961.142857144,
+     "dephasing": 82.64014668367442
+    },
+    "a0=2": {
+     "pair b=0.5": 85.3359374999999,
+     "single b=0.5": 2279.9146205357047,
+     "pair b=0.9": 1259.3399944600192,
+     "single b=0.9": 84730.78246752897,
+     "pair b=1.0": 2187.000000000015,
+     "single b=1.0": 169961.142857144,
+     "dephasing": 82.64014668367442
+    },
+    "a0=3": {
+     "pair b=0.5": 85.3359374999999,
+     "single b=0.5": 2279.9146205357047,
+     "pair b=0.9": 1259.3399944600192,
+     "single b=0.9": 84730.78246752897,
+     "pair b=1.0": 2187.000000000015,
+     "single b=1.0": 169961.142857144,
+     "dephasing": 82.64014668367442
+    }
+   },
+   "ratios_mult3": {
+    "a0=1": {
+     "pair b=0.5": 33.930385044642975,
+     "single b=0.5": 3.1289062500000244,
+     "pair b=0.9": 494.7432000046454,
+     "single b=0.9": 0.030502090000000592,
+     "pair b=1.0": 859.1785714285772,
+     "single b=1.0": 0.0,
+     "dephasing": 32.99503746811248
+    },
+    "pm1_form_logical_classes": 220
+   },
+   "ratios_mult5": {
+    "a0=1": {
+     "pair b=0.5": 33.930385044642975,
+     "single b=0.5": 3.1289062500000244,
+     "pair b=0.9": 494.7432000046454,
+     "single b=0.9": 0.030502090000000592,
+     "pair b=1.0": 859.1785714285772,
+     "single b=1.0": 0.0,
+     "dephasing": 32.99503746811248
+    },
+    "pm1_form_logical_classes": 220
+   },
+   "L8_times_dephasing_ratio": 20825.316964285954,
+   "ratios_independent_of_a0": true,
+   "even_models_agree_in_both_conventions": true,
+   "seconds": 6.4
+  }
+ },
+ "latex_rows": {
+  "[[592,94,8]]_7": "$\\code{592}{94}{8}{7}$ & 9.91 & 120 & 208 & 9.72 & 0.487 & 0.0031 & 8 \\\\",
+  "[[596,90,8]]_7": "$\\code{596}{90}{8}{7}$ & 61.1 & 892 & 1,548 & 59.2 & 2.29 & 0.022 & 8 \\\\",
+  "[[606,80,8]]_7": "$\\code{606}{80}{8}{7}$ & 85.3 & 1,259 & 2,187 & 82.6 & 3.13 & 0.031 & 8 \\\\"
+ },
+ "latex_rows_conj_single": {
+  "[[592,94,8]]_7": "$\\code{592}{94}{8}{7}$ & 9.91 & 120 & 208 & 9.72 & 141 & 4,979 & 8 \\\\",
+  "[[596,90,8]]_7": "$\\code{596}{90}{8}{7}$ & 61.1 & 892 & 1,548 & 59.2 & 1,554 & 57,681 & 8 \\\\",
+  "[[606,80,8]]_7": "$\\code{606}{80}{8}{7}$ & 85.3 & 1,259 & 2,187 & 82.6 & 2,280 & 84,731 & 8 \\\\"
+ },
+ "all_reproduce_tableIV": true
+}

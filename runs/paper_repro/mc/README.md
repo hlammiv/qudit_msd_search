@@ -17,3 +17,7 @@ Results: `summary.json` (produced by `summarize.py` from `out/`).
 - Large-code runs were on lenore (~/paper_repro_mc), seeds 1..8; logs/checkpoints/results copied to `out/`.
   `run_local.sh` and `run_lenore_small.sh` are the launchers (the 1746 local runs were moved to lenore mid-run
   by resuming their checkpoints there).
+
+- `acceptance_pulls.py` -> `acceptance_pulls.json`: accepted count against shots * (1-eps)^n for the seven one-sided
+  runs of `tab:mc` and the text after it (per-seed counts read from `out/`, `runs/mc_oneside/` and
+  `runs/mc_oneside/m2/`), pulls, total chi-square and p-value, and the same per seed.

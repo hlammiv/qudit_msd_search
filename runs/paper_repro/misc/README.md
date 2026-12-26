@@ -48,7 +48,10 @@ Random-code law E8 = 7,904.
 independent set of 28 Stern searches (`runs/stern_p7_w8/stern_w8_seed{1..28}.json`; full-code
 coordinates, mapped to class-block columns with `class_cols` of block1746.npz and checked against H): both sets contain all
 46 weight-7 classes; weight 8: n1 = 5823, n2 = 5682, m = 4188 -> N8 = 7,900 +- 33 (Chapman), 7,317 distinct, 3 classes with
-all coefficients equal -> `isd8/pool_two_searches.json`.
+all coefficients equal -> `isd8/pool_two_searches.json`. Of the 7,317 classes, 6 have all coefficients in {+1,-1} up to a
+common scale (`pm1_form_w8` = 5 in set 1, 3 in set 2, 6 pooled; the 3 equal-coefficient classes are among them); all 6 are
+accepted by the full code and act on 13 to 231 outputs (checked against `../mc/mc_mats_1746s19.npz`). None of the 46
+weight-7 classes has this form.
 
 No exact weight-8 count of this code exists in the repo: WEIGHTED_SUPPORTS.md only has the proved upper bound
 N_8 <= 9.46e16 (block words <= 6 C(402,8), plus line and RM(20,4) completions); A_8(RM_7(20,4)) = 436 272 744 600 is
@@ -71,3 +74,11 @@ census-free bound C(n,7)(p-1): 2.093 %). [[424,105,6]]_23 and [[666,175,6]]_29 a
 ## (5) Level-set reductions (`tab:levelsets`)
 
 `levelset_cost/ls_all.py` -> `levelset_cost/ls_{11,13,17,19,23,29,31}.json`.
+
+## p = 17 baseline with and without the Reed-Solomon family
+
+`p17_rs_baseline.py` -> `p17_rs_baseline.json` (run from the repository root with `PYTHONPATH=.`): proven reduction of
+[[237,52,6]]_17 against `standard_library(17)` (two k = 1 codes) and against the same library plus the Reed-Solomon
+family k = 1..5 (the baseline of `levelset_cost/ls_all.py`), at 1e-2 and 1e-3 to 1e-30 and 1e-15, with both protocols
+and their costs. 1e-2 -> 1e-30: 3.51x (300.66 / 85.64) without the family, 1.49x (25.07 / 16.88) with it. The file also
+holds the same numbers for [[296,65,6]]_19, for which the paper makes no such statement.

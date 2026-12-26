@@ -17,5 +17,180 @@
   2,
   3,
   3
- ]
+ ],
+ "pm1_form_w8": [
+  5,
+  3,
+  6
+ ],
+ "pm1_form_w7": [
+  0,
+  0,
+  0
+ ],
+ "equal_coefficient_w7": [
+  0,
+  0,
+  0
+ ],
+ "pm1_form_w8_in_both_sets": 2,
+ "pm1_form_w8_classes": [
+  {
+   "support_full": [
+    5,
+    207,
+    363,
+    734,
+    891,
+    1038,
+    1483,
+    1637
+   ],
+   "coef": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "all_equal": true,
+   "in_set1": true,
+   "in_set2": true,
+   "outputs": 13
+  },
+  {
+   "support_full": [
+    29,
+    136,
+    609,
+    762,
+    857,
+    1192,
+    1270,
+    1649
+   ],
+   "coef": [
+    1,
+    6,
+    1,
+    1,
+    1,
+    1,
+    1,
+    6
+   ],
+   "all_equal": false,
+   "in_set1": true,
+   "in_set2": false,
+   "outputs": 231
+  },
+  {
+   "support_full": [
+    90,
+    220,
+    386,
+    907,
+    1064,
+    1347,
+    1467,
+    1512
+   ],
+   "coef": [
+    1,
+    6,
+    6,
+    1,
+    1,
+    1,
+    6,
+    1
+   ],
+   "all_equal": false,
+   "in_set1": true,
+   "in_set2": false,
+   "outputs": 20
+  },
+  {
+   "support_full": [
+    99,
+    592,
+    778,
+    1145,
+    1148,
+    1256,
+    1316,
+    1663
+   ],
+   "coef": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "all_equal": true,
+   "in_set1": true,
+   "in_set2": true,
+   "outputs": 20
+  },
+  {
+   "support_full": [
+    142,
+    189,
+    270,
+    464,
+    541,
+    921,
+    1553,
+    1640
+   ],
+   "coef": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "all_equal": true,
+   "in_set1": false,
+   "in_set2": true,
+   "outputs": 13
+  },
+  {
+   "support_full": [
+    1009,
+    1035,
+    1038,
+    1297,
+    1430,
+    1552,
+    1621,
+    1651
+   ],
+   "coef": [
+    1,
+    1,
+    1,
+    6,
+    6,
+    1,
+    6,
+    1
+   ],
+   "all_equal": false,
+   "in_set1": true,
+   "in_set2": false,
+   "outputs": 229
+  }
+ ],
+ "pm1_form_w8_logical": 6
 }

@@ -1,0 +1,14 @@
+{
+ "code": "592_7",
+ "n": 592,
+ "k": 94,
+ "eps": 0.022,
+ "shots": 70000000,
+ "accepted": 130,
+ "accepted_nonzero_error": 0,
+ "failed_blocks": 0,
+ "failed_outputs": 0,
+ "eps_out_95_upper_zero_fail": 0.023076923076923078,
+ "purifies_at_95": false,
+ "seed": 3
+}

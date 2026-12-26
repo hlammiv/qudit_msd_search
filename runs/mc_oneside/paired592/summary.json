@@ -1,0 +1,40 @@
+{
+ "code": "[[592,94,8]]_7 (paired cap, Y = runs/weighted/grow_Y47_a.json)",
+ "eps": 0.022,
+ "per_seed": [
+  {
+   "seed": 1,
+   "shots": 70000000,
+   "accepted": 133,
+   "accepted_nonzero_error": 0,
+   "failed_blocks": 0,
+   "failed_outputs": 0
+  },
+  {
+   "seed": 2,
+   "shots": 70000000,
+   "accepted": 140,
+   "accepted_nonzero_error": 0,
+   "failed_blocks": 0,
+   "failed_outputs": 0
+  },
+  {
+   "seed": 3,
+   "shots": 70000000,
+   "accepted": 130,
+   "accepted_nonzero_error": 0,
+   "failed_blocks": 0,
+   "failed_outputs": 0
+  }
+ ],
+ "shots": 210000000,
+ "accepted": 403,
+ "failed_blocks": 0,
+ "failed_outputs": 0,
+ "accepted_nonzero_error": 0,
+ "expected_accepted_(1-eps)^n": 400.70183289669427,
+ "pull": 0.11480767954896887,
+ "rule_of_three_95": 0.007444168734491315,
+ "exact_95_upper_zero_fail": 0.007406018129223257,
+ "purifies_at_95": true
+}
