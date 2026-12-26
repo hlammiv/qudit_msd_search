@@ -1,0 +1,20 @@
+{
+ "dual_min_weight": 21,
+ "words_checked_orthogonal_to_RM_7(7,4)": 35,
+ "monomials": 326,
+ "triples_checked": 18424,
+ "good_directions": {
+  "collinear": [
+   7
+  ],
+  "non_collinear": [
+   5
+  ]
+ },
+ "distance_bound": 18,
+ "gamma_ge_1_for_k_up_to": 126,
+ "open_window": [
+  127,
+  312
+ ]
+}

@@ -91,3 +91,8 @@ holds the same numbers for [[296,65,6]]_19, for which the paper makes no such st
   weight-8 class estimates from 14/14 splits of each set of 28 searches, the range of the estimators (7,675 to 7,934,
   quoted as about 7,700 to 8,000), and the fraction of one set's classes that the other set found, by capture count.
 - `random_caps.py` -> `random_caps.json`: sizes of random greedy caps of AG(3,7), 21 to 27 points, mean 23.
+- `p7_window_lower.py` -> `p7_window_lower.json`: machine check that every output set of the unweighted punctured
+  RM_7(7,4) has d <= 18 (a weight-21 dual word on three parallel lines through three outputs), so gamma < 1 is
+  impossible for k <= 126 and the open window is k = 127 to 312.
+- `nonrm/` (own README): one-point codes on elliptic and genus-2 curves, and punctured cyclic codes of length p^2 - 1.
+

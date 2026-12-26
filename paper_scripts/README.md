@@ -51,7 +51,8 @@ Tables are named by their LaTeX labels. All paths are relative to the repository
 | level sets | 5.2 million lines, 24 checks | `scratchpad/levelset_distance/lines13.json` |
 | level sets | first use of the p = 17 code near 1e-150 | `runs/rm_m4/levelset_costs_deep.json` |
 | small Reed-Muller codes | about 3,900 / 7,000 / 4,000 draws | `runs/coverage/p11_m2_k*.json`, `runs/coverage/small/`, `runs/coverage/small_lenore/` (p = 11, 13); `results_p3_m5*.json`, `results_p3_m6*.json`, `results_seed{1,2,3}.json` (p = 3) |
-| small Reed-Muller codes | cyclic/BCH and curve counts | `D_PHASE01_FINDINGS.md` (prose record only) |
+| small Reed-Muller codes | cyclic codes (23,000 puncture sets, d <= 2) and curve codes (all elliptic curves at p = 7, 11, 13; 14,406 genus-2 curves at p = 7) | `runs/paper_repro/misc/nonrm/` (`cyclic_probe_p{11,13}.json`, `ag_probe.json`) |
+| small Reed-Muller codes | open window k = 127 to 312 at p = 7 | `runs/paper_repro/misc/p7_window_lower.{py,json}`; k >= 313: `D_NEGATIVE_RESULT.md` |
 | exact performance | c, thresholds, L_d against A_d/k | `qmsd/data/performance/*.json` (`avg.L_d` per output, `block.L_d` = A_d), `PERFORMANCE.md` |
 | exact performance | 1.3x and 3x for [[2093,308,5]]_7 and [[1746,270,6]]_7 | `runs/weighted/rigorous_savings.json` |
 | protocols | factors 4.4 to 7.8 at 1e-40 | `paper_scripts/fig2_data.json` |
