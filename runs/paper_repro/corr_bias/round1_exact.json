@@ -1,0 +1,32 @@
+{
+ "code": "[[99,22,3]]_11",
+ "eps": 0.03,
+ "rank_G0": 6,
+ "P_acc": 0.04902503187357235,
+ "P_acc_over_(1-eps)^n": 1.0000372849306356,
+ "eps_out_avg": 1.3121030411743607e-05,
+ "eps_out_per_output_min_max": [
+  5.791427708734531e-06,
+  2.458404098815148e-05
+ ],
+ "round2_code": "[[10,1,4]]_11",
+ "round2_eps_out_independent_inputs": 6.224693325833628e-21,
+ "seed1": {
+  "sampled_eps_out_avg": 1.3200961196724104e-05,
+  "accepted": 1962667,
+  "sampled_P_acc": 0.049066675,
+  "same_block_over_exact_engine": 1153406874291.244
+ },
+ "seed2": {
+  "sampled_eps_out_avg": 1.537901477531306e-05,
+  "accepted": 1959577,
+  "sampled_P_acc": 0.048989425,
+  "same_block_over_exact_engine": 1372147408794.1018
+ },
+ "seed3": {
+  "sampled_eps_out_avg": 1.3165938622712088e-05,
+  "accepted": 1960983,
+  "sampled_P_acc": 0.049024575,
+  "same_block_over_exact_engine": 999329063004.6199
+ }
+}

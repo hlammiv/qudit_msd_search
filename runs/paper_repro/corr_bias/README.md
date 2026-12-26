@@ -29,3 +29,8 @@ runs of `tab:mc`) is draw seed 407, a different [[1746,270,7]]_7 with fewer weig
 Table `tab:corr` uses seed 1 for the block statistics (26 contributing blocks, largest share 6.3 %); seeds 2 and 3 give 32 / 8.9 % and 27 / 6.3 %.
 
 `bias_paired.py` -> `bias_paired.json`: `tab:bias` columns for the paired-cap codes [[592,94,8]]_7, [[596,90,8]]_7, [[606,80,8]]_7 from their complete weight-8 lists (rebuilt as in `scratchpad/census_paired_w8.py` with the exact part (ii) of `runs/weighted/mitm44/`); reproduces A_8 and L_8 of the paired-cap table; counts of +-c classes; single-power columns in two sign conventions for the U^{-1} hyperplane. Run from the repository root with `PYTHONPATH=.` (17 s)
+
+`round1_exact.py` -> `round1_exact.json`: exact acceptance and average output error of [[99,22,3]]_11 at 3% from the weight
+distributions of the row space of G0 (dimension 6) and of its 22 cosets h_i + C0 (1.3121e-5, against the sampled 1.32e-5),
+and the second-round output error of independent inputs at that rate (6.2e-21, the engine entry of `tab:corr`). This needs
+only the average output error, not the full curve of the code, which is not enumerable.

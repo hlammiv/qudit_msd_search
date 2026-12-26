@@ -82,3 +82,12 @@ census-free bound C(n,7)(p-1): 2.093 %). [[424,105,6]]_23 and [[666,175,6]]_29 a
 family k = 1..5 (the baseline of `levelset_cost/ls_all.py`), at 1e-2 and 1e-3 to 1e-30 and 1e-15, with both protocols
 and their costs. 1e-2 -> 1e-30: 3.51x (300.66 / 85.64) without the family, 1.49x (25.07 / 16.88) with it. The file also
 holds the same numbers for [[296,65,6]]_19, for which the paper makes no such statement.
+
+## Further records for numbers in the text
+
+- `window_table.py` -> `window_table.json`: `tab:window` from the random-word law with 672 - k class columns and 291 - k
+  checks, and the law values 26.7 and 7,904 at weights 7 and 8 for k = 270.
+- `isd8/split_range.py` -> `isd8/split_range.json` (run in `isd8/` as `python3 split_range.py out ../../../stern_p7_w8`):
+  weight-8 class estimates from 14/14 splits of each set of 28 searches, the range of the estimators (7,675 to 7,934,
+  quoted as about 7,700 to 8,000), and the fraction of one set's classes that the other set found, by capture count.
+- `random_caps.py` -> `random_caps.json`: sizes of random greedy caps of AG(3,7), 21 to 27 points, mean 23.

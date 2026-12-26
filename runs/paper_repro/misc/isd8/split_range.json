@@ -1,0 +1,93 @@
+{
+ "n1": 5823,
+ "n2": 5682,
+ "m": 4188,
+ "between_sets": 7900.259312320917,
+ "set1_alone": {
+  "fixed_split_first14_last14": 7692.624683864441,
+  "random_splits": 200,
+  "min": 7609.112759643917,
+  "max": 7873.931637519873,
+  "mean": 7741.498167257652,
+  "sd": 48.18471734064221
+ },
+ "set2_alone": {
+  "fixed_split_first14_last14": 7933.913853317811,
+  "random_splits": 200,
+  "min": 7706.877116329874,
+  "max": 8053.134088200239,
+  "mean": 7870.836804023423,
+  "sd": 60.581652595124694
+ },
+ "recapture_fraction": {
+  "set1_classes_found_by_set2": {
+   "1": {
+    "classes": 2727,
+    "also_in_other_set": 0.7224055738907224
+   },
+   "2": {
+    "classes": 1936,
+    "also_in_other_set": 0.7122933884297521
+   },
+   "3": {
+    "classes": 817,
+    "also_in_other_set": 0.7246022031823746
+   },
+   "4": {
+    "classes": 264,
+    "also_in_other_set": 0.7159090909090909
+   },
+   "5": {
+    "classes": 64,
+    "also_in_other_set": 0.734375
+   },
+   "6+": {
+    "classes": 15,
+    "also_in_other_set": 0.7333333333333333
+   }
+  },
+  "set2_classes_found_by_set1": {
+   "1": {
+    "classes": 2879,
+    "also_in_other_set": 0.7426189649183744
+   },
+   "2": {
+    "classes": 1763,
+    "also_in_other_set": 0.7317073170731707
+   },
+   "3": {
+    "classes": 770,
+    "also_in_other_set": 0.7142857142857143
+   },
+   "4": {
+    "classes": 213,
+    "also_in_other_set": 0.7746478873239436
+   },
+   "5": {
+    "classes": 46,
+    "also_in_other_set": 0.782608695652174
+   },
+   "6+": {
+    "classes": 11,
+    "also_in_other_set": 0.8181818181818182
+   }
+  }
+ },
+ "range_single_splits": [
+  7609.112759643917,
+  8053.134088200239
+ ],
+ "central_values": {
+  "between_sets": 7900.259312320917,
+  "set1_fixed_split": 7692.624683864441,
+  "set1_random_split_mean": 7741.498167257652,
+  "set1_M0": 7753,
+  "set1_Chao2": 7674.998625664109,
+  "set2_fixed_split": 7933.913853317811,
+  "set2_random_split_mean": 7870.836804023423
+ },
+ "range_central_values": [
+  7674.998625664109,
+  7933.913853317811
+ ]
+}
