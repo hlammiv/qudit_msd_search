@@ -50,6 +50,13 @@ analog — the "Castle"/self-dual curves that would are maximal curves over F_{q
 coordinate a 2-qudit ⇒ the settled field-CCZ collapse. (Sanity: `is_triorthogonal` was cross-checked
 against a hand pair+triple sum, 0 disagreements.) **AG-over-prime is dead.**
 
+**Stored record (2026-12-25).** The probe scripts named in this section were not kept. `runs/paper_repro/misc/nonrm/ag_probe.py`
+-> `ag_probe.json` repeats the test exhaustively: all 42 / 110 / 156 nonsingular `y²=x³+ax+b` over F₇ / F₁₁ / F₁₃
+(230 / 1,045 / 1,794 codes) and all 14,406 monic squarefree quintics `y²=f(x)` over F₇ (102,333 codes). No code whose
+functions involve `y` is triorthogonal. The only triorthogonal codes are 84 two-dimensional ones spanned by 1 and `x`
+on the 42 genus-2 curves with 14 affine points, which are a Reed–Solomon code with each column repeated, so "all fail"
+above holds for codes that use the curve and not for these.
+
 ## Phase 1 — Rank 4 (Artin–Schreier `yᵖ−y=f(x)`): analytic KILL
 
 Over the prime field, `y₀ᵖ−y₀ ≡ 0` for all `y₀∈F_p` (Fermat), so the F_p-rational points are
@@ -83,6 +90,18 @@ codes):** with `Z` = spectral support (`Z_n` minus the defining set),
 - cubic / triple ⟺ no `j+k+l ≡ 0 (mod n)` with `j,k,l ∈ Z`.
 
 Reproducible p=11 dim-30 survivor: `Z = {1,2,5,6,11,21,22,25,26,31,35,41,42,46,51,55,61,62,66,71,75,81,82,86,91,101,102,105,106,111}` (then `T = Z₁₂₀∖Z`, generator `g = ∏_{t∈T}(x−α^t)`, α a primitive element of GF(11²)).
+
+**Stored record (2026-12-25).** The runs above printed their results and stored nothing, and no BCH sweep script was
+kept (lenore holds only copies of `scratchpad/cyc_*.py`). Reproducible records are now in `runs/paper_repro/misc/nonrm/`
+(README there):
+- `cyclic_probe.py` -> `cyclic_probe_p{11,13}.json`: the maximal triorthogonal cyclic codes (dimension 30 and 51) and
+  their subcodes, every k ≥ n/7 with 2 to 18 (17) checks left; 13,010 puncture sets at p=11 and 10,154 at p=13, all
+  with d ≤ 2 (d = 1 in 11,871 and 10,141).
+- `bch_probe.py` -> `bch_probe_p{11,13}.json`: every BCH code (all offsets b = 0..n−1, all designed distances). At p=11
+  exactly two triorthogonal BCH codes have dimension ≥ n/7 + 2 (dimension 21, offsets 0 and 47, designed distance 75);
+  5,975 puncture sets at k = 18, 19 give d = 1 in 1,973 and d = 2 in 4,002, against the d ≥ 6 needed. At p=13 no
+  triorthogonal BCH code has dimension ≥ 26.
+- Total 29,139 puncture sets, none above d = 2.
 
 ## Phase 2 — Rank 2 (moment / direct triorthogonal-matrix search): CONFIRMED-KILL + a theorem
 

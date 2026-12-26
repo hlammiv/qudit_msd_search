@@ -3,7 +3,7 @@
  "n": 168,
  "triorthogonal_bch_codes": 0,
  "dimensions": [],
- "attempts_per_case": 2,
+ "attempts_per_case": 1500,
  "codes": [],
  "total_tested": 0,
  "histogram_all": {},

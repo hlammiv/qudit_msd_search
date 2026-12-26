@@ -151,7 +151,9 @@ Three families that are *not* evaluation codes — the natural candidates to esc
   puncturing at the γ<1 density (γ ≥ 1.65), strictly worse than RM. Clean transform-domain characterization
   (validated, 0 disagreements vs `is_triorthogonal`): pair ⟺ Z∩(−Z)=∅, triple ⟺ no j+k+l≡0 (mod n) in the
   spectral support Z. *This is the key evidence the cap is not RM-special:* a non-affine-invariant family
-  collapses anyway.
+  collapses anyway. Stored records (2026-12-25): `runs/paper_repro/misc/nonrm/cyclic_probe_p{11,13}.json` and
+  `bch_probe_p{11,13}.json` (29,139 puncture sets, all d ≤ 2; BCH: two codes of dimension 21 at p=11, none of
+  sufficient dimension at p=13); the curve tests are in `ag_probe.json` in the same directory.
 - **Algebraic-geometry (one-point AG / Goppa).** Codes `L(αP∞)` over prime F_p are **not triorthogonal at
   all** — `is_triorthogonal` fails for every nonsingular elliptic curve over F₇/F₁₁/F₁₃ and every genus-2
   curve over F₇ (~2150 curve×α tests). The triple-product moment Σ_P f·g·h has no curve analog over a
