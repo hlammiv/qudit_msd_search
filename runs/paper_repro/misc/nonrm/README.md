@@ -37,3 +37,11 @@ found and `any_gamma_below_1` says whether any set reached the distance that gam
 
 In total 23,164 puncture sets, none with distance above 2, against the d >= 3 to 7 that gamma < 1 needs at these k.
 
+## BCH codes
+
+`bch_probe.py P ATTEMPTS` -> `bch_probe_pP.json` (p = 11 with 1,500 attempts per case, p = 13). All offsets and designed
+distances are enumerated. At p = 11 two triorthogonal BCH codes have enough dimension to be punctured at k >= n/7 with
+at least two checks left (dimension 21, offsets 0 and 47, designed distance 75); 5,975 random puncture sets at k = 18
+and 19 give d = 1 in 1,973 and d = 2 in 4,002, against the d >= 6 that gamma < 1 needs there. At p = 13 no
+triorthogonal BCH code has dimension 26 or more. With the cyclic codes above this makes 29,139 puncture sets.
+

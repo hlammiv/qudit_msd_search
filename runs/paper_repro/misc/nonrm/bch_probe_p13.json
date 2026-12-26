@@ -1,0 +1,12 @@
+{
+ "p": 13,
+ "n": 168,
+ "triorthogonal_bch_codes": 0,
+ "dimensions": [],
+ "attempts_per_case": 2,
+ "codes": [],
+ "total_tested": 0,
+ "histogram_all": {},
+ "max_d_all": null,
+ "any_gamma_below_1": false
+}
