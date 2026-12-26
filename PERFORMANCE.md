@@ -65,7 +65,9 @@ integer polynomial before it is evaluated, which avoids cancellation.
 
 1. **A_d/k under-counts the per-output error, and the gap grows with k.** One low-weight
    logical error flips many outputs at once, because the logical rows h_i are dense. The exact
-   per-output coefficient is 2.6–5× the A_d/k value on the small codes. On the flagship
+   per-output coefficient L_d is 2–6× the A_d/k value on the codes with k ≤ 28 ([[79,2,4]]₃ and [[44,5,3]]₇ 2.0,
+   [[72,9,3]]₃ 3.4, [[20,5,2]]₅ 4.0, [[112,13,3]]₅ 5.6, [[215,28,5]]₃ 5.5) and 12–33× for k = 37 to 62
+   ([[206,37,4]]₃ 11.8, [[200,43,3]]₃ 25.7, [[667,62,4]]₃ 33.1); an earlier "2.6–5×" here had no record. On the flagship
    [[519,106,5]]₅ it is **~85×**: a typical weight-5 error corrupts ~85 of the 106 outputs.
    Every δ_out and cost figure built on `distillation.delta_out_avg` (eq 39) is optimistic
    per output. The STATUS.md "δ_out≈8e-18" example is one such figure. γ, d and A_d are
@@ -194,7 +196,7 @@ library.
 | code | ε₀ → target | best without it | optimal cost with it | proven saving |
 |---|---|---|---|---|
 | [[237,52,6]]₁₇ | 1e-2 → 1e-30 | 301 ([[16,1,6]]²) | **[85.6, 85.6]** ([[16,1,6]] → [[237,52,6]]) | 3.5× |
-| [[237,52,6]]₁₇ | 1e-3 → 1e-30 | 260 | [26.3, 74.1] | ≥ 3.5× |
+| [[237,52,6]]₁₇ | 1e-3 → 1e-30 | 260 | **[26.3, 26.3]** ([[237,52,6]]²) | 9.9× (`runs/paper_repro/misc/p17_rs_baseline.json`; with the Reed–Solomon family k = 1..5 in the baseline the saving is 1.49× from 1e-2 and 1.39× from 1e-3) |
 | [[293,68,5]]₁₉ (A_d unknown) | 1e-2 → 1e-30 | 388 | [92.9, 99.1] ([[19,1,7]] → [[293,68,5]]) | ≥ 3.9× |
 | [[293,68,5]]₁₉ | 1e-3 → 1e-30 | 330 | [24.9, 79.0] | ≥ 4.2× |
 | [[230,13,6]]₃ | four cases | 26–234 | lower bound = best without it, or at most 16% below | none proven: not needed at p = 3 |

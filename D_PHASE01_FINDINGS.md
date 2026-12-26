@@ -30,7 +30,9 @@ puncture sets):
 
 **G0-gate CORRECTION:** the plan called p=11 "near-hopeless (~+4, d=2)", but that was anchored on the
 non-optimal k=25 (where dim G0 collapses). At its *optimal* k=21, **p=11 misses γ<1 by exactly +1
-distance unit — the same gap as p=13** (matches the prior `[[100,21,4]]₁₁` / `[[143,26,5]]₁₃`). Targets:
+distance unit — the same gap as p=13** (matches the prior `[[100,21,4]]₁₁` / `[[143,26,5]]₁₃`; the p=13 code is the
+2D-cap prediction and was not realised: later runs give d=4 in every trial at k=26, best realised `[[145,24,5]]₁₃`,
+γ=1.118, see `RESULTS.md`). Targets:
 p=7 (mid-k m=4, open), **p=13 (+1)**, **p=11 (+1)** co-equal; p=5 skip; p=17/19 already cross.
 
 ## Phase 1b — Rank 3 (algebraic-geometry): KILL
@@ -108,7 +110,7 @@ kept (lenore holds only copies of `scratchpad/cyc_*.py`). Reproducible records a
 The moment/point view (CONFIRMED == `is_triorthogonal`, 0/30 mismatches): a triorthogonal code is a
 column-multiset with vanishing 2nd & 3rd moment tensors mod p; the affine form (constant-1 coordinate)
 avoids the trivial d=2 cone-collapse. Direct construction found **no γ<1 survivor** at p=11/13 — the best
-codes are RM itself (`[[100,21,4]]₁₁` γ=1.126, `[[143,26,5]]₁₃` γ=1.059), and every directly-built non-RM
+codes are RM itself (`[[100,21,4]]₁₁` γ=1.126, `[[143,26,5]]₁₃` γ=1.059 as predicted, `[[145,24,5]]₁₃` γ=1.118 as realised), and every directly-built non-RM
 config does strictly worse. Coverage (each VERIFIED by `is_triorthogonal` = ground truth):
 - **Line-unions** (~17 non-RM configs, generator dim 18–26): collapse to **d=1** (line-rich ⇒ collinear).
 - **Moment-zero caps** (genuine caps, 0 collinear triples, built via ±-symmetry MITM subset-sum): collapse

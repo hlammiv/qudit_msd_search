@@ -1,5 +1,8 @@
 # A γ<1 qutrit triorthogonal code from a cap in AG(7,3)
 
+> **REFUTED (2026-06-27).** The code below does not reach γ < 1: its true distance is d = 1, so γ ≥ 1
+> (`CAP_VALIDATION.md`, `NEW_CODES.md`). This file is kept only as the record of the original claim.
+
 **Result:** `[[1968, 219, ≥10]]₃`, γ = log(1968/219)/log(10) = **0.9536 < 1**.
 
 This is a qutrit (p=3) magic-state-distillation code obtained by **puncturing the qutrit
@@ -9,7 +12,7 @@ searched p=3 only at small m numerically, and gave analytic codes for higher p. 
 is 3⁷ = 2187 before puncturing, far beyond the paper's numerical reach.
 
 Puncture columns (1-indexed, Appendix-C convention) and full metadata:
-`/home/hlamm/Desktop/QC/prime_msd/cap_qutrit_code.json`.
+`cap_qutrit_code.json`.
 
 ---
 
@@ -52,7 +55,7 @@ Reproduce:
 from qmsd.reedmuller import rm_generator
 from qmsd.triorthogonal import build_triorthogonal_code
 import json
-cols = json.load(open("/home/hlamm/Desktop/QC/prime_msd/cap_qutrit_code.json"))["puncture_columns_1indexed"]
+cols = json.load(open("cap_qutrit_code.json"))["puncture_columns_1indexed"]
 G = rm_generator(4, 7, 3)
 b = build_triorthogonal_code(3, 7, 4, cols, G=G)
 assert b["full_rank"]          # True
@@ -147,7 +150,7 @@ code distance.
 
 ## 5. Reproducibility files
 
-- Puncture columns + metadata: `/home/hlamm/Desktop/QC/prime_msd/cap_qutrit_code.json`
+- Puncture columns + metadata: `cap_qutrit_code.json`
   (`puncture_columns_1indexed`, 219 entries; `cap_size`, `n`, `k`, `gamma_upper`,
   `twoflat_max_intersection`).
 - Raw 236-point cap (pre-rank-reduction): `scratchpad/cap_greedy_restart.json`.

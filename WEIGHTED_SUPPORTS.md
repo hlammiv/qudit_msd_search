@@ -17,7 +17,7 @@
 
 No paper we reference has a γ < 1 code at p = 7: Saha–Prakash (arXiv:2510.10852) tabulate
 k = 1 codes (γ 2.6–3.3) and an analytic [[2331,70,9]]₇ (γ 1.595); the cyclic codes of
-arXiv:2610.08012 have γ 1.77–2.1; the doubled [[20,1,4]]₇ of arXiv:2610.29457 has γ 2.16;
+arXiv:2610.08012 have γ 1.77–2.26; the doubled [[20,1,4]]₇ of arXiv:2610.29457 has γ 2.16;
 Krishna–Tillich reach γ < 1 only from p = 23. The asymptotic optimum γ₀(7) = 0.508 of
 arXiv:2510.10852 is an n → ∞ limit, not a code.
 
@@ -506,6 +506,9 @@ then reads
 | 273 | 18 | 0.07 | 27 | 2e-12 | 9200 |
 | 275 | 16 | 3.3 | 1300 | 0 | 4.5e5 |
 
+(The table uses 402 class columns at every k. With the 672 − k columns of the draw the entries change in the last digit;
+the paper tabulates those values, `runs/paper_repro/misc/window_table.json`.)
+
 This is the window edge: at k ≤ 270 a draw that passes the plane filter almost always has
 d = 7 (both k = 270 survivors we certified did; the seed-19 census is finding ~30 weight-7 classes,
 matching the 27 predicted), at k = 271 about half do, at k = 272 one in fifty, and from k = 273 none.
@@ -597,7 +600,7 @@ nonzero ⇒ ≥ 2d′; a = 0 or b = 0 ⇒ ≥ d″). Equality holds because (a, 
 Consequences:
 - Any two points of Y lie on a line (7 points, a word of RM(12,3)), so d′ ≤ 5 and d ≤ 10. Two parallel coplanar lines form a
   weight-14 word of RM(11,3), so d″ ≤ 14 − (points of Y on them).
-- d = 10 needs a cap (no 3 collinear). Random greedy caps saturate at about 22 points (γ ≈ 1.16), and large caps (the elliptic
+- d = 10 needs a cap (no 3 collinear). Random greedy caps saturate at about 23 points (21 to 27 in 200 draws, `runs/paper_repro/misc/random_caps.json`; γ ≈ 1.16), and large caps (the elliptic
   quadric, 42 affine points) are dependent for RM(5,3). The useful regime is d = 8: Y with no 4 collinear, d′ = 4, d″ ≥ 8.
   γ < 1 at d = 8 needs |Y| ≥ 39.
 
@@ -651,7 +654,7 @@ The single-species [[596,90,8]]₇ matches the all-species sphere code and about
 the first code to save at 1e-3 → 1e-15. These are estimates: unlike the sphere figures, there is no proved tail yet.
 
 **Grown Y (2026-11-16, `scratchpad/grow_paired_Y.py`).** A greedy search with 1-out-2-in swap moves keeps no 4 collinear, independence and
-d′ = 4. All 1,200 restarts end at |Y| = 47 (random sets stop at 45–46). One such set (`runs/weighted/grow_Y47_a.json`) has d″ ≥ 8
+d′ = 4. All 1,200 restarts end at |Y| = 47 (sets grown without swaps stop at 46 or 47, `runs/weighted/grow_Y_s*.log`). One such set (`runs/weighted/grow_Y47_a.json`) has d″ ≥ 8
 (no word of weight ≤ 7, 3+4 witness, 14.6 h on a shared lenore), so it gives **[[592,94,8]]₇, γ = 0.885**, also U only. Its H₅ has rank 9,
 so it has many more d′-words: 1,860 against 203. Census: (i) 2,424 words, (ii) 282 line-pair words, A₈ = 17,928, **L₈ = 9,110**. The
 line-pair part has not been checked by ISD, and the exact census is running (`runs/weighted/mitm44/v2_dpp_Y47a.*`). L₈ is 15× that of
@@ -697,7 +700,7 @@ L₈ = 599 are proved. Proved savings with the same bounds: 1.07×, 4.23× (esti
 Proved threshold 1.46%. [[592,94,8]]₇ is better in every cell.
 
 [[606,80,8]]₇ exact census (lenore and local agree, 2026-11-17): **110 d″-words, exactly the line-pair family**. A₈ = 3,360 and
-L₈ = 252 are proved. Proved savings: 1.00×, 3.69× (estimate 3.73×), 2.07×, 3.08× (3.82× against the raw-U base). Proved threshold 1.44%.
+L₈ = 252 are proved. Proved savings: 1.00×, 3.69× (estimate 3.73×), 2.07×, 3.08× (3.82× against the raw-U base). Proved threshold 1.44% (1.4361%; the paper quotes it rounded down, 1.43%).
 All three paired-cap codes are now proved (`runs/weighted/proved_paired_cost.json`).
 
 ### Encoder and combined magic + Clifford cost (2026-11-18)

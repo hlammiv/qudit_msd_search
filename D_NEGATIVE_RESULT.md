@@ -76,7 +76,7 @@ binding 2D cap, re-validated live with `min_dependent_columns`):
 | 5 | crosses only at m=4 (`[[519,106,5]]₅`, γ=0.987); no smaller code | — | — | — | 0.987 | Singleton-infeasible m≤3 |
 | 7 | m=2 Singleton-infeasible; m=3 plane-capped; m=4 hyperplane-capped | 2–3 | >6.6 | large | >1 | closed for k≥313; **mid-k m=4 open** |
 | 11 | RM₁₁(6,2), k=21 ⇒ `[[100,21,4]]` | 4 | 5 | **+1** | 1.126 | 2D-capped |
-| 13 | RM₁₃(7,2), k=26 ⇒ `[[143,26,5]]` | 5 | 6 | **+1** | 1.059 | 2D-capped |
+| 13 | RM₁₃(7,2), k=26 ⇒ `[[143,26,5]]` (2D-cap prediction; unrealised: every trial at k=26 gives d=4, best realised `[[145,24,5]]`, γ=1.118, `RESULTS.md`) | 5 | 6 | **+1** | 1.059 | 2D-capped |
 | ≥17 | line-supported words become the true minimum | — | — | — | <1 ✓ | **crosses** |
 
 The discriminator p≤13 vs p≥17 is whether line-supported words are the *global* minimum at the γ<1
